@@ -1,0 +1,27 @@
+# Local hooks only (no network). Install with `uv run pre-commit install --hook-type pre-commit
+# --hook-type commit-msg`. pre-commit refuses to install when `core.hooksPath` is set globally;
+# in that case run the same checks with `uv run pre-commit run --all-files`.
+repos:
+  - repo: local
+    hooks:
+      - id: ruff-check
+        name: ruff check
+        entry: uv run ruff check
+        language: system
+        types: [python]
+      - id: ruff-format
+        name: ruff format --check
+        entry: uv run ruff format --check
+        language: system
+        types: [python]
+      - id: mypy
+        name: mypy
+        entry: uv run mypy
+        language: system
+        types: [python]
+        pass_filenames: false
+      - id: conventional-commit
+        name: conventional commit subject
+        entry: uv run python tools/check_commit_msg.py
+        language: system
+        stages: [commit-msg]
