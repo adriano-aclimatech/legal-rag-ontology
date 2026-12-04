@@ -22,6 +22,9 @@ jobs:
       # (config in pyproject.toml). Nothing is published to a package registry.
       # If a branch ruleset blocks the default token from pushing to master, store a token that
       # may bypass it as the RELEASE_TOKEN secret and use it here instead of github.token.
+      # No release loop: pushes made with the default GITHUB_TOKEN do not trigger new workflow
+      # runs. A bypass token (RELEASE_TOKEN) does, in which case the second run finds no
+      # releasable commit and exits without releasing.
       - uses: python-semantic-release/python-semantic-release@v10
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
