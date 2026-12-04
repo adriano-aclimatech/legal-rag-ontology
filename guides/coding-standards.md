@@ -15,7 +15,8 @@ Portuguese identifiers are not.
 | `mypy --strict` | Full type annotations on all code in `src/` and `tests/` |
 | `pytest` | Test runner; `integration` marker for tests needing Neo4j or Qdrant |
 
-Python 3.11 or newer. Configuration lives in `pyproject.toml` (Task 1.0).
+Python 3.11 or newer. Configuration lives in `pyproject.toml` (Task 1.0), which turns on mypy's
+strict mode, so a plain `mypy .` is already strict.
 
 ## Naming
 
