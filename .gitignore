@@ -1,0 +1,23 @@
+# Ontology input (work-in-progress export, not tracked)
+*.owl
+/data/
+
+# Environment and secrets
+.env
+.env.*
+!.env.example
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+
+# Local tooling
+.claude/state/
+.DS_Store

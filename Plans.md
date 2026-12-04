@@ -1,0 +1,128 @@
+# Legal Ontology RAG — Plans.md
+
+Contract: `spec.md` (takes precedence) · Plan v3
+
+Scope: ingest a Protégé ontology file into Neo4j + Qdrant and retrieve structured context per
+query (hybrid search + graph expansion). No answer generation, no entity extraction or review,
+no HTTP/UI (spec §8).
+
+**Plan approval:** approved by Adriano Lima on 2026-12-04 ("start working"), recorded here by the
+agent on the owner's instruction. This is the delivery-plan gate from
+`guides/development-process.md`. Later scope changes need a new approval line.
+
+Conventions:
+- Language: everything in English (code, commits, docs, ADRs, PRs). Only ontology content stays
+  Portuguese.
+- Git: default branch `master`. Feature branches and PRs; no agent merges or pushes to `master`.
+  Remote `origin` is configured (GitHub, aclima identity). Conventional Commits, enforced by a hook.
+- Process per task: failing test first (TDD), independent review in a fresh context against this
+  plan and the diff, then human merge. Full text in `guides/development-process.md` (Task 0.2).
+- Containers: Podman. The user starts and stops Neo4j and Qdrant in another terminal; the agent
+  does NOT run `podman` or compose. Integration tests assume both are running (addresses via
+  env) and are marked `@pytest.mark.integration`.
+- `compose.yml` at the root is an unvalidated draft (Task 1.4 validates it).
+- Input: `general-output.owl` (RDF/XML, lawyer's work-in-progress export). Treat it as a snapshot,
+  not final or fully trusted (spec §3). It is NOT tracked in git (ignored); its path comes from
+  env (`ONTOLOGY_FILE`). Tests use small fixtures; real-file runs are local only.
+- Task statuses: `cc:TODO`, `cc:DONE`.
+
+---
+
+## Phase 0: Governance and Documentation Scaffold
+
+Purpose: Settle how work is done and documented before any application code exists.
+
+| Task | Content | DoD | Depends | Status |
+|---|---|---|---|---|
+| 0.1 | `[lane:fast]` `[tdd:skip:config-only]` Create the git repository with `master` as default branch | `git symbolic-ref --short HEAD` prints `master`; no remote configured | - | cc:DONE |
+| 0.2 | `[lane:gate]` `[tdd:skip:docs-only]` Adapt the hackaton process to this Python project: `guides/development-process.md`, `guides/coding-standards.md` (Python: ruff, strict mypy, Google-style docstrings, naming, English only), `guides/architecture.md` (layers and dependency rule, spec D6), `CONTRIBUTING.md` (branches, Conventional Commits, PRs), PR template, delivery-plan template, root `AGENTS.md` for developer agents | Files exist; a grep for allergy-app terms (Dose Certa, Dexie, Tesseract, React, Vitest, PWA, TSDoc) finds nothing; each rule is either carried over, translated to Python, or listed as dropped in a short note; user approves | 0.1 | cc:TODO |
+| 0.3 | `[lane:gate]` `[tdd:skip:docs-only]` Set up the nabu instance in `docs/`: `_nabu` submodule pinned to tag `v0.1.0` from the GitHub remote, `docs/AGENTS.md` for writer agents (follows `_nabu/actions.md`), `docs/framework-feedback.md` seeded with the known gap (no platform file for a Python repository, only `foundry.md`) and the deviation (instance inside the project repo, not its own repo), ADR 0001 for that deviation via `record-decision` | `git -C docs/_nabu describe --tags` prints `v0.1.0`; `node docs/_nabu/scripts/check.mjs` passes on the empty instance; governance docs live outside `docs/` (nabu checks every `.md` under the instance) | 0.2 | cc:TODO |
+
+---
+
+## Phase 1: Foundation and Spikes
+
+Purpose: Remove technical uncertainty before building. Each spike produces a report that closes open decisions in spec.md.
+
+| Task | Content | DoD | Depends | Status |
+|---|---|---|---|---|
+| 1.0 | `[lane:fast]` `[tdd:skip:config-only]` Python project: `pyproject.toml`, `ruff`, strict `mypy`, `pytest` with an `integration` marker, env-based config, layer folders from `guides/architecture.md`, an architecture test that fails on inward-rule violations, pre-commit hooks (ruff, mypy, Conventional Commit check), `pdoc` for API docs | `ruff check .`, `mypy .` and `pytest` pass on the empty project; a commit with a non-conforming message is rejected by the hook (shown); the architecture test fails when a forbidden import is added (shown, then removed); README with setup | 0.2 | cc:TODO |
+| 1.1 | `[lane:gate]` `[tdd:skip:config-only]` Release automation with `python-semantic-release`: Conventional Commits drive version and changelog, branch set to `master`, GitHub Actions `ci.yml`, `release.yml` and `pr-title-lint.yml` written | `semantic-release version --print` (dry run, no push) works locally; changelog generation shown on a local test commit then reverted; workflows are reported as validated only after they have run green on GitHub | 1.0 | cc:TODO |
+| 1.2-spike | `[spike]` `[lane:gate]` `[tdd:skip:spike]` Parser: load `general-output.owl` with rdflib and inventory what it holds (classes, individuals, properties, types and hierarchies in use, label/definition annotations) | Report: (a) inventory of real types and predicates; (b) how restrictions and blank nodes can be flattened into edges, with counts of what each strategy keeps or loses; (c) whether inferred triples are present; (d) quality gaps (classes without label or definition, opaque IRIs); (e) volume; (f) draft `domain/entities.py` and payload (spec §6) | 1.0 | cc:TODO |
+| 1.3-spike | `[spike]` `[lane:gate]` `[tdd:skip:spike]` PT-BR embeddings: compare multilingual-e5-large, maritalk-embedding and text-embedding-3-large on about 50 term pairs taken from the real ontology (correct vs. incorrect) | Report: similarity on correct vs. incorrect pairs, latency, cost, whether data leaves the machine; recommendation (OD-1) | 1.2-spike | cc:TODO |
+| 1.4-spike | `[spike]` `[lane:gate]` `[tdd:skip:spike]` Infrastructure: validate `compose.yml` under Podman (the user starts it), import the ontology into Neo4j (n10s and generated Cypher), create the Qdrant dense + sparse collection, 2-hop traversal | Report: (a) n10s vs. generated Cypher, what each preserves, in particular restrictions (OD-3); (b) 2-hop Cypher returns the expected result; (c) Qdrant hybrid search works; (d) `compose.yml` adjusted (pinned versions, credentials from env) | 1.2-spike | cc:TODO |
+| 1.5 | `[lane:gate]` `[tdd:skip:decision]` Close OD-1, OD-2, OD-3 from the spike reports and record them as ADRs through nabu `record-decision` | `docs/decisions/` has one ADR per decision, each citing its spike report; spec.md §4, §6 and §9 updated; `node docs/_nabu/scripts/check.mjs` passes | 1.2, 1.3, 1.4 | cc:TODO |
+
+---
+
+## Phase 2: Ingestion (ontology file → Neo4j + Qdrant)
+
+Purpose: A repeatable pipeline that turns the ontology file into a graph and a vector index. The core of the project.
+
+| Task | Content | DoD | Depends | Status |
+|---|---|---|---|---|
+| 2.1 | `[lane:gate]` `[tdd:required]` rdflib parser → domain entities (`OntologyEntity`) and edges, following the spike inventory, with class restrictions flattened into edges (spec rule 7) | `pytest tests/test_owl_parser.py` PASSES on small fixtures and on the real file; covers blank nodes, existential and universal restrictions, opaque IRIs, an entity with no label or definition | 1.5 | cc:TODO |
+| 2.2 | `[lane:gate]` `[tdd:required]` Serializer: entity → embeddable text (label, definition annotations, parents, relations) | `pytest tests/test_entity_serializer.py` PASSES; covers a class without a definition, multiple parents, a functional property; output is deterministic | 2.1 | cc:TODO |
+| 2.3 | `[lane:gate]` `[tdd:required]` Neo4j upsert (approach from OD-3), idempotent by URI | `pytest -m integration tests/test_neo4j_upsert.py` PASSES; re-ingestion creates no duplicates; relations are navigable edges; restriction edges keep their kind; 2-hop returns the expected result | 2.1 | cc:TODO |
+| 2.4 | `[lane:gate]` `[tdd:required]` Embedding + Qdrant upsert (dense + sparse), payload per spec §6, idempotent by content hash | `pytest -m integration tests/test_qdrant_upsert.py` PASSES; dense and sparse vectors present; only changed entities are re-embedded; payload references the Neo4j node key | 2.2, 2.3 | cc:TODO |
+| 2.5 | `[lane:gate]` `[tdd:required]` CLI: `python -m legal_rag ingest --file <ontology> [--dry-run] [--force]` | `--dry-run` prints counts without writing; `--force` re-embeds everything; progress and errors on output; ingests into both databases; ingesting the real file completes | 2.4 | cc:TODO |
+
+---
+
+## Phase 3: Query (context retrieval)
+
+Purpose: Given a query, return structured context (spec §6, query output). No generation.
+
+| Task | Content | DoD | Depends | Status |
+|---|---|---|---|---|
+| 3.0 | `[lane:gate]` `[tdd:skip:eval]` Evaluation set: 30-50 queries with the expected entity URIs and relations, confirmed by the user | `eval/queries.jsonl` (query, expected_uris, optional expected_relations); user confirmed each item | 2.5 | cc:TODO |
+| 3.1 | `[lane:gate]` `[tdd:required]` Hybrid retriever: query → Qdrant (dense + sparse) → top-k with separate scores; optional filters on `entity_type` and `types` | `pytest tests/test_hybrid_retriever.py` PASSES; recall@k over 3.0 measured and recorded as the baseline (no invented threshold) | 3.0 | cc:TODO |
+| 3.2 | `[lane:gate]` `[tdd:required]` Graph expansion: from the top-k, expand N hops in Neo4j (N and predicates configurable) | `pytest -m integration tests/test_graph_expansion.py` PASSES; expanded items marked `origin: graph_expansion` with `hops`; no cycles or duplicates; coverage of expected relations over 3.0 measured | 3.1 | cc:TODO |
+| 3.3 | `[lane:gate]` `[tdd:skip:decision]` Reranker decision (OD-4): compare hybrid vs. hybrid + expansion vs. + reranker on 3.0; record as an ADR | ADR with a metrics table and the decision; if yes, it becomes task 3.3b with TDD | 3.2 | cc:TODO |
+| 3.4 | `[lane:gate]` `[tdd:required]` Context assembly: `retrieve(query) -> dict` per the spec §6 contract, plus a thin CLI `python -m legal_rag query "..." [--json]` | `pytest tests/test_retrieve_contract.py` PASSES (schema validated; every entity has a URI and `source_version`); CLI prints the JSON; no LLM call anywhere | 3.2 | cc:TODO |
+
+---
+
+## Phase 4: Evaluation
+
+| Task | Content | DoD | Depends | Status |
+|---|---|---|---|---|
+| 4.1 | `[lane:gate]` `[tdd:required]` Evaluation runner: `python -m legal_rag eval` computes entity recall@k and relation coverage over `eval/queries.jsonl` | `pytest tests/test_evaluation.py` PASSES; writes `eval/results.json` | 3.4 | cc:TODO |
+| 4.2 | `[lane:gate]` `[tdd:skip:eval]` Comparison: Qdrant only vs. + graph (and + reranker, if present). Justifies the cost of Neo4j. | `eval/comparison_report.md` with tables; acceptable quality thresholds proposed from the real numbers and approved by the user | 4.1 | cc:TODO |
+
+---
+
+## Phase 5: Documentation with nabu (test case)
+
+Purpose: Document the system with the nabu method and judge whether the framework helps on a Python repository. Decisions are already recorded as ADRs as they are made (Tasks 0.3, 1.5, 3.3, 4.2 and any later structural decision).
+
+| Task | Content | DoD | Depends | Status |
+|---|---|---|---|---|
+| 5.1 | `[lane:gate]` `[tdd:skip:docs-only]` nabu `map`, anchors: the `ingest` CLI and the `query` CLI / `retrieve` function. The user corrects the raw map before anything else is written. | `docs/map.md` exists with coverage states; the reviewer's corrections are recorded; `node docs/_nabu/scripts/check.mjs` passes | 3.4 | cc:TODO |
+| 5.2 | `[lane:gate]` `[tdd:skip:docs-only]` nabu `document`: system page (C4 context and container) from the confirmed map | One page ≤ 150 lines; every claim labelled; `check.mjs` passes | 5.1 | cc:TODO |
+| 5.3 | `[lane:gate]` `[tdd:skip:docs-only]` nabu `document`: one page per confirmed component (for example parser, Neo4j adapter, Qdrant adapter, retriever, graph expansion, context assembly); API reference comes from the generator (`pdoc`), not from hand copying | Each page ≤ 150 lines and records the `pdoc` command; no function-level prose; `check.mjs` passes | 5.2 | cc:TODO |
+| 5.4 | `[lane:gate]` `[tdd:skip:eval]` Framework assessment: summarize `docs/framework-feedback.md` into a short report: reviewer corrections per page, number of `[inferred]` claims, unknowns, gaps found, and a recommendation on a Python-repository platform file | `docs/framework-feedback.md` complete; report states whether nabu helped, with the numbers; the user's verdict recorded | 5.3 | cc:TODO |
+
+---
+
+## Open Decisions
+
+| ID | Decision | Closes in |
+|----|----------|-----------|
+| OD-1 | PT-BR embedding model | Task 1.5 |
+| OD-2 | Inferred vs. asserted triples | Task 1.5 |
+| OD-3 | Neo4j import: n10s vs. generated Cypher | Task 1.5 |
+| OD-4 | Is a reranker needed? | Task 3.3 |
+
+Closed: Neo4j from phase 1 (spec D3); OD-5 (the ontology file is not tracked, path via env).
+
+---
+
+## Risk Notes
+
+- **Wrong ontology mapping**: if the parser drops restrictions, blank nodes or imports, the graph is incomplete without warning. The observed file keeps most relations inside restrictions (1,777). Mitigation: spike 1.2 and tests against the real file in 2.1.
+- **Work-in-progress input**: the lawyer's file will change and has gaps (unlabeled classes, opaque IRIs). Ingestion must tolerate gaps and report them instead of failing.
+- **Embedding drift**: changing the model forces re-embedding everything; the content hash (2.4) only covers file changes, not model changes. The model name goes in the payload or the collection name.
+- **Quality without a baseline**: thresholds are set only after measurement (3.1, 4.2), never before.
+- **Legal data at a remote service**: if the embedding model is remote, the ontology leaves the machine. Explicit decision in OD-1.
+- **Unvalidated CI**: workflows from Task 1.1 are reported as unvalidated until they have actually run on GitHub.
