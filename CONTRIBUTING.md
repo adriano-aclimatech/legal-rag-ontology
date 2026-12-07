@@ -49,8 +49,9 @@ A breaking change uses `!` after the type or a `BREAKING CHANGE:` footer.
 
 ## Pull requests
 
-- Title: a Conventional Commit, in English. PRs are squash-merged, so the title becomes the commit
-  on `master`.
+- Title: a Conventional Commit, in English. PRs are merged with a merge commit (not squash), so
+  every commit on the branch must itself follow Conventional Commits; the release reads them all.
+  Squash would break PRs stacked on the merged branch.
 - Description: use the PR template. Never paste agent conversation; rewrite it as text a stranger
   would understand.
 - Open the PR only after the independent review approved.
