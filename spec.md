@@ -38,20 +38,26 @@ structured context (JSON)
 
 ---
 
-## 3. Observed input (snapshot, not final)
+## 3. Input assumptions
 
-`general-output.owl` is the lawyer's consolidated work-in-progress export. It is a snapshot to
-design against, not a contract; the real inventory is produced by Task 1.2.
+The system ingests any OWL/RDF ontology exported from Protégé (RDF/XML or Turtle). **No particular
+ontology is part of this contract.** Nothing in this repository may depend on the content,
+vocabulary, namespaces, foundational framework, size or quality of a specific ontology; those differ
+between users and change over time. A real ontology is used only locally by its owner for manual
+runs. It is never committed and never quoted in code, tests, specs, reports or docs.
 
-| Fact | Observed |
-|---|---|
-| Format | RDF/XML, 8 MB, parses with rdflib in about 3 s |
-| Size | 48,179 triples; 4,371 classes; 936 individuals; 1,662 object properties; 45 datatype properties |
-| Relations | 1,777 `owl:Restriction` nodes and 1,993 blank-node subjects; most relations between concepts live inside restrictions, not as plain triples |
-| Foundational layer | UFO, UFO-B and UFO-L types in use (e.g. `LegalRole`, `LegalRule`, `SubKind`) |
-| Definitions | `rdfs:comment` (about 8,960) plus three custom annotations (`ontologicalDefinition`, `operationalCriterion`, `modelingRationale`, about 1,113 each) |
-| Gaps | 277 classes with opaque WebProtégé IRIs; about 150 classes without a label; about 590 without a comment or definition |
-| Not observed | `owl:imports`; inferred triples (unconfirmed until Task 1.2) |
+Ingestion must handle these OWL constructs, which any real export can contain. Tests prove each one
+on small hand-written fixtures:
+
+- named classes, individuals, object, datatype and annotation properties, and class hierarchies
+- class restrictions (existential, universal, `hasValue`, cardinality, qualified cardinality) that
+  carry relations between concepts and must become graph edges
+- restrictions on an inverse property expression, and unions and intersections as fillers
+- blank nodes and RDF lists
+- several labels per entity, several languages, entities with no label or definition, opaque IRIs
+- deprecated entities, entities used as both class and individual (punning), labels shared by
+  several entities
+- unresolved `owl:imports`, and files that may or may not contain inferred axioms
 
 ---
 
@@ -71,7 +77,7 @@ cannot represent. Import via neosemantics (n10s) or generated Cypher; decided in
 
 ### D4 — Embeddings: to be decided (OD-1)
 Candidates: multilingual-e5-large, maritalk-embedding, text-embedding-3-large. Chosen by a
-spike over terms from the real ontology.
+spike over terms supplied by the owner (kept out of git).
 
 ### D5 — Reranker: optional
 Added only if evaluation (Task 3.0) shows a gain over hybrid search plus graph expansion.
@@ -171,5 +177,6 @@ Final fields are set after Task 1.2.
 | OD-2 | Inferred vs. asserted triples (ingest asserted only, or both?) | Task 1.5, after spike 1.2 |
 | OD-3 | Neo4j import: n10s vs. generated Cypher | Task 1.5, after spike 1.4 |
 | OD-4 | Is a reranker needed? | Task 3.3 (driven by evaluation) |
+| OD-6 | Deprecated entities and entities with shared labels: exclude, flag, or filter at query time | Task 1.5 |
 
 Closed: OD-5. The ontology file is not tracked in this repository; its path comes from env.

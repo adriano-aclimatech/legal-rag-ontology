@@ -21,9 +21,10 @@ Conventions:
   does NOT run `podman` or compose. Integration tests assume both are running (addresses via
   env) and are marked `@pytest.mark.integration`.
 - `compose.yml` at the root is an unvalidated draft (Task 1.4 validates it).
-- Input: `general-output.owl` (RDF/XML, lawyer's work-in-progress export). Treat it as a snapshot,
-  not final or fully trusted (spec §3). It is NOT tracked in git (ignored); its path comes from
-  env (`ONTOLOGY_FILE`). Tests use small fixtures; real-file runs are local only.
+- Input: any OWL/RDF ontology from Protégé (spec §3). The system must not depend on one specific
+  ontology. A real file is only ever used locally by the owner: it is never committed or quoted
+  (`*.owl` is git-ignored), and its path comes from env (`ONTOLOGY_FILE`). All tests use small
+  synthetic fixtures.
 - Task statuses: `cc:TODO`, `cc:DONE`.
 
 ---
@@ -35,8 +36,8 @@ Purpose: Settle how work is done and documented before any application code exis
 | Task | Content | DoD | Depends | Status |
 |---|---|---|---|---|
 | 0.1 | `[lane:fast]` `[tdd:skip:config-only]` Create the git repository with `master` as default branch | `git symbolic-ref --short HEAD` prints `master`; no remote configured | - | cc:DONE |
-| 0.2 | `[lane:gate]` `[tdd:skip:docs-only]` Adapt the hackaton process to this Python project: `guides/development-process.md`, `guides/coding-standards.md` (Python: ruff, strict mypy, Google-style docstrings, naming, English only), `guides/architecture.md` (layers and dependency rule, spec D6), `CONTRIBUTING.md` (branches, Conventional Commits, PRs), PR template, delivery-plan template, root `AGENTS.md` for developer agents | Files exist; a grep for allergy-app terms (Dose Certa, Dexie, Tesseract, React, Vitest, PWA, TSDoc) finds nothing; each rule is either carried over, translated to Python, or listed as dropped in a short note; user approves | 0.1 | cc:TODO |
-| 0.3 | `[lane:gate]` `[tdd:skip:docs-only]` Set up the nabu instance in `docs/`: `_nabu` submodule pinned to tag `v0.1.0` from the GitHub remote, `docs/AGENTS.md` for writer agents (follows `_nabu/actions.md`), `docs/framework-feedback.md` seeded with the known gap (no platform file for a Python repository, only `foundry.md`) and the deviation (instance inside the project repo, not its own repo), ADR 0001 for that deviation via `record-decision` | `git -C docs/_nabu describe --tags` prints `v0.1.0`; `node docs/_nabu/scripts/check.mjs` passes on the empty instance; governance docs live outside `docs/` (nabu checks every `.md` under the instance) | 0.2 | cc:TODO |
+| 0.2 | `[lane:gate]` `[tdd:skip:docs-only]` Adapt the hackaton process to this Python project: `guides/development-process.md`, `guides/coding-standards.md` (Python: ruff, strict mypy, Google-style docstrings, naming, English only), `guides/architecture.md` (layers and dependency rule, spec D6), `CONTRIBUTING.md` (branches, Conventional Commits, PRs), PR template, delivery-plan template, root `AGENTS.md` for developer agents | Files exist; a grep for allergy-app terms (Dose Certa, Dexie, Tesseract, React, Vitest, PWA, TSDoc) finds nothing; each rule is either carried over, translated to Python, or listed as dropped in a short note; user approves | 0.1 | cc:DONE (#25) |
+| 0.3 | `[lane:gate]` `[tdd:skip:docs-only]` Set up the nabu instance in `docs/`: `_nabu` submodule pinned to tag `v0.1.0` from the GitHub remote, `docs/AGENTS.md` for writer agents (follows `_nabu/actions.md`), `docs/framework-feedback.md` seeded with the known gap (no platform file for a Python repository, only `foundry.md`) and the deviation (instance inside the project repo, not its own repo), ADR 0001 for that deviation via `record-decision` | `git -C docs/_nabu describe --tags` prints `v0.1.0`; `node docs/_nabu/scripts/check.mjs` passes on the empty instance; governance docs live outside `docs/` (nabu checks every `.md` under the instance) | 0.2 | cc:DONE (#26) |
 
 ---
 
@@ -46,10 +47,10 @@ Purpose: Remove technical uncertainty before building. Each spike produces a rep
 
 | Task | Content | DoD | Depends | Status |
 |---|---|---|---|---|
-| 1.0 | `[lane:fast]` `[tdd:skip:config-only]` Python project: `pyproject.toml`, `ruff`, strict `mypy`, `pytest` with an `integration` marker, env-based config, layer folders from `guides/architecture.md`, an architecture test that fails on inward-rule violations, pre-commit hooks (ruff, mypy, Conventional Commit check), `pdoc` for API docs | `ruff check .`, `mypy .` and `pytest` pass on the empty project; a commit with a non-conforming message is rejected by the hook (shown); the architecture test fails when a forbidden import is added (shown, then removed); README with setup | 0.2 | cc:TODO |
+| 1.0 | `[lane:fast]` `[tdd:skip:config-only]` Python project: `pyproject.toml`, `ruff`, strict `mypy`, `pytest` with an `integration` marker, env-based config, layer folders from `guides/architecture.md`, an architecture test that fails on inward-rule violations, pre-commit hooks (ruff, mypy, Conventional Commit check), `pdoc` for API docs | `ruff check .`, `mypy .` and `pytest` pass on the empty project; a commit with a non-conforming message is rejected by the hook (shown); the architecture test fails when a forbidden import is added (shown, then removed); README with setup | 0.2 | cc:DONE (#27) |
 | 1.1 | `[lane:gate]` `[tdd:skip:config-only]` Release automation with `python-semantic-release`: Conventional Commits drive version and changelog, branch set to `master`, GitHub Actions `ci.yml`, `release.yml` and `pr-title-lint.yml` written | `semantic-release version --print` (dry run, no push) works locally; changelog generation shown on a local test commit then reverted; workflows are reported as validated only after they have run green on GitHub | 1.0 | cc:TODO |
-| 1.2-spike | `[spike]` `[lane:gate]` `[tdd:skip:spike]` Parser: load `general-output.owl` with rdflib and inventory what it holds (classes, individuals, properties, types and hierarchies in use, label/definition annotations) | Report: (a) inventory of real types and predicates; (b) how restrictions and blank nodes can be flattened into edges, with counts of what each strategy keeps or loses; (c) whether inferred triples are present; (d) quality gaps (classes without label or definition, opaque IRIs); (e) volume; (f) draft `domain/entities.py` and payload (spec §6) | 1.0 | cc:TODO |
-| 1.3-spike | `[spike]` `[lane:gate]` `[tdd:skip:spike]` PT-BR embeddings: compare multilingual-e5-large, maritalk-embedding and text-embedding-3-large on about 50 term pairs taken from the real ontology (correct vs. incorrect) | Report: similarity on correct vs. incorrect pairs, latency, cost, whether data leaves the machine; recommendation (OD-1) | 1.2-spike | cc:TODO |
+| 1.2-spike | `[spike]` `[lane:gate]` `[tdd:skip:spike]` Parser capability survey: with rdflib, build small hand-written fixtures for every construct listed in spec §3 and compare strategies for turning restrictions and blank nodes into edges | Report (no real ontology content): (a) fixture list, one per construct; (b) table of flattening strategies with what each keeps or loses per construct; (c) how inverse-property restrictions, unions and intersections are handled; (d) whether to ingest asserted content only (OD-2); (e) draft `domain/entities.py` and payload (spec §6) | 1.0 | cc:TODO |
+| 1.3-spike | `[spike]` `[lane:gate]` `[tdd:skip:spike]` PT-BR embeddings: compare multilingual-e5-large, maritalk-embedding and text-embedding-3-large on about 50 term pairs supplied by the owner (correct vs. incorrect), kept out of git | Report (no term lists): similarity on correct vs. incorrect pairs, latency, cost, whether data leaves the machine; recommendation (OD-1) | 1.2-spike | cc:TODO |
 | 1.4-spike | `[spike]` `[lane:gate]` `[tdd:skip:spike]` Infrastructure: validate `compose.yml` under Podman (the user starts it), import the ontology into Neo4j (n10s and generated Cypher), create the Qdrant dense + sparse collection, 2-hop traversal | Report: (a) n10s vs. generated Cypher, what each preserves, in particular restrictions (OD-3); (b) 2-hop Cypher returns the expected result; (c) Qdrant hybrid search works; (d) `compose.yml` adjusted (pinned versions, credentials from env) | 1.2-spike | cc:TODO |
 | 1.5 | `[lane:gate]` `[tdd:skip:decision]` Close OD-1, OD-2, OD-3 from the spike reports and record them as ADRs through nabu `record-decision` | `docs/decisions/` has one ADR per decision, each citing its spike report; spec.md §4, §6 and §9 updated; `node docs/_nabu/scripts/check.mjs` passes | 1.2, 1.3, 1.4 | cc:TODO |
 
@@ -61,11 +62,11 @@ Purpose: A repeatable pipeline that turns the ontology file into a graph and a v
 
 | Task | Content | DoD | Depends | Status |
 |---|---|---|---|---|
-| 2.1 | `[lane:gate]` `[tdd:required]` rdflib parser → domain entities (`OntologyEntity`) and edges, following the spike inventory, with class restrictions flattened into edges (spec rule 7) | `pytest tests/test_owl_parser.py` PASSES on small fixtures and on the real file; covers blank nodes, existential and universal restrictions, opaque IRIs, an entity with no label or definition | 1.5 | cc:TODO |
+| 2.1 | `[lane:gate]` `[tdd:required]` rdflib parser → domain entities (`OntologyEntity`) and edges, following the spike's chosen strategy, with class restrictions flattened into edges (spec rule 7) | `pytest tests/test_owl_parser.py` PASSES on synthetic fixtures; covers every construct listed in spec §3, including blank nodes, existential and universal restrictions, inverse-property restrictions, opaque IRIs, an entity with no label or definition | 1.5 | cc:TODO |
 | 2.2 | `[lane:gate]` `[tdd:required]` Serializer: entity → embeddable text (label, definition annotations, parents, relations) | `pytest tests/test_entity_serializer.py` PASSES; covers a class without a definition, multiple parents, a functional property; output is deterministic | 2.1 | cc:TODO |
 | 2.3 | `[lane:gate]` `[tdd:required]` Neo4j upsert (approach from OD-3), idempotent by URI | `pytest -m integration tests/test_neo4j_upsert.py` PASSES; re-ingestion creates no duplicates; relations are navigable edges; restriction edges keep their kind; 2-hop returns the expected result | 2.1 | cc:TODO |
 | 2.4 | `[lane:gate]` `[tdd:required]` Embedding + Qdrant upsert (dense + sparse), payload per spec §6, idempotent by content hash | `pytest -m integration tests/test_qdrant_upsert.py` PASSES; dense and sparse vectors present; only changed entities are re-embedded; payload references the Neo4j node key | 2.2, 2.3 | cc:TODO |
-| 2.5 | `[lane:gate]` `[tdd:required]` CLI: `python -m legal_rag ingest --file <ontology> [--dry-run] [--force]` | `--dry-run` prints counts without writing; `--force` re-embeds everything; progress and errors on output; ingests into both databases; ingesting the real file completes | 2.4 | cc:TODO |
+| 2.5 | `[lane:gate]` `[tdd:required]` CLI: `python -m legal_rag ingest --file <ontology> [--dry-run] [--force]` | `--dry-run` prints counts without writing; `--force` re-embeds everything; progress and errors on output; ingests into both databases; ingesting a fixture ontology completes | 2.4 | cc:TODO |
 
 ---
 
@@ -113,6 +114,7 @@ Purpose: Document the system with the nabu method and judge whether the framewor
 | OD-2 | Inferred vs. asserted triples | Task 1.5 |
 | OD-3 | Neo4j import: n10s vs. generated Cypher | Task 1.5 |
 | OD-4 | Is a reranker needed? | Task 3.3 |
+| OD-6 | Deprecated entities and shared labels | Task 1.5 |
 
 Closed: Neo4j from phase 1 (spec D3); OD-5 (the ontology file is not tracked, path via env).
 
@@ -120,8 +122,8 @@ Closed: Neo4j from phase 1 (spec D3); OD-5 (the ontology file is not tracked, pa
 
 ## Risk Notes
 
-- **Wrong ontology mapping**: if the parser drops restrictions, blank nodes or imports, the graph is incomplete without warning. The observed file keeps most relations inside restrictions (1,777). Mitigation: spike 1.2 and tests against the real file in 2.1.
-- **Work-in-progress input**: the lawyer's file will change and has gaps (unlabeled classes, opaque IRIs). Ingestion must tolerate gaps and report them instead of failing.
+- **Wrong ontology mapping**: if the parser drops restrictions, blank nodes or imports, the graph is incomplete without warning. Mitigation: the spike 1.2 survey and fixture tests per construct in 2.1.
+- **Work-in-progress input**: real ontologies change and have gaps (unlabeled classes, opaque IRIs, deprecated entities). Ingestion must tolerate gaps and report them instead of failing.
 - **Embedding drift**: changing the model forces re-embedding everything; the content hash (2.4) only covers file changes, not model changes. The model name goes in the payload or the collection name.
 - **Quality without a baseline**: thresholds are set only after measurement (3.1, 4.2), never before.
 - **Legal data at a remote service**: if the embedding model is remote, the ontology leaves the machine. Explicit decision in OD-1.

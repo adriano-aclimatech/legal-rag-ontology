@@ -50,7 +50,7 @@ Comments explain why, not what.
 - No new function in `domain`, `application` or `infrastructure` without a test.
 - `tests/test_architecture.py` guards the dependency rule. Never disable or weaken it to make a
   change pass.
-- Tests never read the real ontology file; use fixtures under `tests/fixtures/`.
+- Tests never read an ontology file from outside the repository; use synthetic fixtures under `tests/fixtures/`.
 
 ## Commits
 
