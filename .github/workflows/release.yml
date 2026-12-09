@@ -18,6 +18,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           fetch-depth: 0
+          token: ${{ secrets.RELEASE_TOKEN }}
       # Versions, tags, CHANGELOG.md and the GitHub release come from Conventional Commits
       # (config in pyproject.toml). Nothing is published to a package registry.
       # If a branch ruleset blocks the default token from pushing to master, store a token that
@@ -27,4 +28,4 @@ jobs:
       # releasable commit and exits without releasing.
       - uses: python-semantic-release/python-semantic-release@v10
         with:
-          github_token: ${{ secrets.GITHUB_TOKEN }}
+          github_token: ${{ secrets.RELEASE_TOKEN }}
