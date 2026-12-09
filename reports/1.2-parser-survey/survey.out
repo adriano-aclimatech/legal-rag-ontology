@@ -1,0 +1,81 @@
+
+## annotations.ttl (27 triples)
+edge kinds: {}
+  A taxonomy and property axioms only: 0 edges
+  B + restrictions with a named filler: 0 edges
+  C + members of union/intersection fillers: 0 edges
+  D + inverse-property restrictions and qualified cardinality: 0 edges
+  entities: 10
+  without rdfs:label: 3
+  with labels in >1 language: 1
+  labels without language tag: 1
+  with comment / skos:definition / custom text: 1
+  deprecated: 1
+  punned (class and individual): 1
+  label texts shared by >1 entity: 1
+
+## basics.ttl (35 triples)
+edge kinds: {'assertion': 1, 'domain': 1, 'inverse_of': 1, 'range': 2, 'sub_class_of': 3, 'sub_property_of': 1, 'type': 2}
+  A taxonomy and property axioms only: 11 edges
+  B + restrictions with a named filler: 11 edges
+  C + members of union/intersection fillers: 11 edges
+  D + inverse-property restrictions and qualified cardinality: 11 edges
+  entities: 12
+  without rdfs:label: 4
+  with comment / skos:definition / custom text: 1
+
+## class_expressions.ttl (55 triples)
+edge kinds: {'all_member': 2, 'inverse_some': 1, 'some_member': 2, 'sub_class_of': 2}
+  A taxonomy and property axioms only: 2 edges
+  B + restrictions with a named filler: 2 edges
+  C + members of union/intersection fillers: 6 edges
+  D + inverse-property restrictions and qualified cardinality: 7 edges
+  not an edge: equivalentClass to an anonymous expression: 1
+  not an edge: subClassOf a union (a disjunction; no sound edge): 1
+  not an edge: restriction not attached to a named class (inside an expression): 1
+  entities: 12
+  without rdfs:label: 12
+    sub_class_of: SignedAgreement -subClassOf-> Agreement [from equivalent intersection]
+    sub_class_of: SignedAgreement -subClassOf-> SignedDocument [from equivalent intersection]
+    some_member: Agreement -signedBy-> Person
+    some_member: Agreement -signedBy-> Organization
+    all_member: Agreement -attachedTo-> Document
+    all_member: Agreement -attachedTo-> SignedDocument
+    inverse_some: Agreement -hasParty-> Party
+
+## imports_and_inferred.ttl (9 triples)
+edge kinds: {'sub_class_of': 4}
+  A taxonomy and property axioms only: 4 edges
+  B + restrictions with a named filler: 4 edges
+  C + members of union/intersection fillers: 4 edges
+  D + inverse-property restrictions and qualified cardinality: 4 edges
+  entities: 3
+  without rdfs:label: 3
+  owl:imports: 1
+  subClassOf edges implied by another path: 1
+
+## rdfxml.owl (12 triples)
+edge kinds: {'some': 1, 'sub_class_of': 1}
+  A taxonomy and property axioms only: 1 edges
+  B + restrictions with a named filler: 2 edges
+  C + members of union/intersection fillers: 2 edges
+  D + inverse-property restrictions and qualified cardinality: 2 edges
+  entities: 4
+  without rdfs:label: 2
+    some: Agreement -hasParty-> Party
+
+## restrictions.ttl (36 triples)
+edge kinds: {'all': 1, 'has_value': 1, 'qualified_cardinality': 1, 'some': 1, 'type': 1}
+  A taxonomy and property axioms only: 1 edges
+  B + restrictions with a named filler: 4 edges
+  C + members of union/intersection fillers: 4 edges
+  D + inverse-property restrictions and qualified cardinality: 5 edges
+  not an edge: unqualified cardinality (a constraint on the class, not an edge): 2
+  entities: 9
+  without rdfs:label: 9
+    some: Agreement -hasParty-> Party
+    all: Agreement -governedBy-> Law
+    has_value: Agreement -hasStatus-> active
+    qualified_cardinality: Agreement -hasParty-> Party [minQualifiedCardinality=2]
+
+## all fixtures, edge kinds: {'all': 1, 'all_member': 2, 'assertion': 1, 'domain': 1, 'has_value': 1, 'inverse_of': 1, 'inverse_some': 1, 'qualified_cardinality': 1, 'range': 2, 'some': 2, 'some_member': 2, 'sub_class_of': 10, 'sub_property_of': 1, 'type': 3}
