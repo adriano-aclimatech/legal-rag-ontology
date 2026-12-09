@@ -1,0 +1,3 @@
+[submodule "docs/_nabu"]
+	path = docs/_nabu
+	url = https://github.com/acardosolima/nabu.git

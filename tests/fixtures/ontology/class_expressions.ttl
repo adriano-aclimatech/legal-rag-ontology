@@ -1,0 +1,36 @@
+# Synthetic fixture: inverse-property restriction, union and intersection fillers,
+# a restriction nested inside a union, and an equivalent class defined by an intersection.
+@prefix ex: <http://example.org/onto#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://example.org/onto> a owl:Ontology .
+
+ex:Agreement a owl:Class ;
+    rdfs:subClassOf
+        [ a owl:Restriction ; owl:onProperty ex:signedBy ;
+          owl:someValuesFrom [ a owl:Class ; owl:unionOf ( ex:Person ex:Organization ) ] ] ,
+        [ a owl:Restriction ; owl:onProperty ex:attachedTo ;
+          owl:allValuesFrom [ a owl:Class ; owl:intersectionOf ( ex:Document ex:SignedDocument ) ] ] .
+
+# "Every Party is the party of some Agreement", stated on the inverse of hasParty.
+ex:Party a owl:Class ;
+    rdfs:subClassOf [ a owl:Restriction ; owl:onProperty [ owl:inverseOf ex:hasParty ] ;
+                      owl:someValuesFrom ex:Agreement ] .
+
+ex:Claimant a owl:Class ;
+    rdfs:subClassOf [ a owl:Class ; owl:unionOf (
+        ex:Person
+        [ a owl:Restriction ; owl:onProperty ex:represents ; owl:someValuesFrom ex:Person ] ) ] .
+
+ex:SignedAgreement a owl:Class ;
+    owl:equivalentClass [ a owl:Class ; owl:intersectionOf ( ex:Agreement ex:SignedDocument ) ] .
+
+ex:Person a owl:Class .
+ex:Organization a owl:Class .
+ex:Document a owl:Class .
+ex:SignedDocument a owl:Class .
+ex:signedBy a owl:ObjectProperty .
+ex:attachedTo a owl:ObjectProperty .
+ex:hasParty a owl:ObjectProperty .
+ex:represents a owl:ObjectProperty .

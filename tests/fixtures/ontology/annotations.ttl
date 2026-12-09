@@ -1,0 +1,34 @@
+# Synthetic fixture: label and definition variants, opaque IRIs, deprecation, punning,
+# labels shared by different entities.
+@prefix ex: <http://example.org/onto#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix skos: <http://www.w3.org/2004/02/skos/core#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://example.org/onto> a owl:Ontology .
+
+ex:definitionText a owl:AnnotationProperty .
+
+ex:Agreement a owl:Class ;
+    rdfs:label "Agreement"@en , "Acordo"@pt , "Acuerdo"@es ;
+    skos:prefLabel "Agreement"@en ;
+    skos:altLabel "Contract"@en ;
+    rdfs:comment "A mutual arrangement between parties."@en ;
+    skos:definition "An arrangement creating duties."@en ;
+    ex:definitionText "Custom definition annotation."@en .
+
+ex:NoLabel a owl:Class .
+
+<http://example.org/opaque/R7f3k9Q2> a owl:Class ; rdfs:label "Term with opaque IRI"@en .
+<http://example.org/opaque/R0a1b2C3> a owl:Class .
+
+ex:OldAgreement a owl:Class ; rdfs:label "Old agreement"@en ;
+    owl:deprecated "true"^^xsd:boolean .
+
+ex:Template a owl:Class , owl:NamedIndividual ; rdfs:label "Template"@en .
+
+ex:TermA a owl:Class ; rdfs:label "Term"@en .
+ex:TermB a owl:Class ; rdfs:label "term"@en .
+
+ex:Untagged a owl:Class ; rdfs:label "Label without language" .
