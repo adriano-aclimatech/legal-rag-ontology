@@ -74,6 +74,10 @@ So every restriction edge must carry its kind (`some`, `all`, `has_value`,
 `qualified_cardinality`) and, when it came from a filler expression, the group (`union` or
 `intersection`). A consumer that reads only "C relates to A" will misread union edges.
 
+The survey script does not implement the group flag. It labels every filler-member edge
+`some_member` or `all_member` in (b), whatever the group. The kind plus group model in this table
+is a requirement for Task 2.1, argued here and not yet demonstrated in code.
+
 ## (d) Asserted vs. inferred content (OD-2)
 
 A file can contain inferences materialised by a reasoner. The fixture's inferable
