@@ -1,5 +1,6 @@
 # Ontology input (work-in-progress export, not tracked)
 *.owl
+!tests/fixtures/**/*.owl
 /data/
 
 # Environment and secrets

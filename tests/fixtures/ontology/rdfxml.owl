@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Synthetic fixture: RDF/XML serialisation (the Protégé default) of a hierarchy and a restriction. -->
+<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"
+         xmlns:rdfs="http://www.w3.org/2000/01/rdf-schema#"
+         xmlns:owl="http://www.w3.org/2002/07/owl#">
+  <owl:Ontology rdf:about="http://example.org/onto"/>
+  <owl:ObjectProperty rdf:about="http://example.org/onto#hasParty"/>
+  <owl:Class rdf:about="http://example.org/onto#Party">
+    <rdfs:label xml:lang="en">Party</rdfs:label>
+  </owl:Class>
+  <owl:Class rdf:about="http://example.org/onto#Agreement">
+    <rdfs:label xml:lang="en">Agreement</rdfs:label>
+    <rdfs:subClassOf>
+      <owl:Restriction>
+        <owl:onProperty rdf:resource="http://example.org/onto#hasParty"/>
+        <owl:someValuesFrom rdf:resource="http://example.org/onto#Party"/>
+      </owl:Restriction>
+    </rdfs:subClassOf>
+  </owl:Class>
+  <owl:Class rdf:about="http://example.org/onto#WrittenAgreement">
+    <rdfs:subClassOf rdf:resource="http://example.org/onto#Agreement"/>
+  </owl:Class>
+</rdf:RDF>

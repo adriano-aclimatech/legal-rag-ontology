@@ -1,0 +1,26 @@
+# Synthetic fixture: entity kinds, multiple parents, property axioms, individual assertions.
+@prefix ex: <http://example.org/onto#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://example.org/onto> a owl:Ontology .
+
+ex:Agreement a owl:Class ; rdfs:label "Agreement"@en .
+ex:WrittenAgreement a owl:Class ; rdfs:label "Written agreement"@en ; rdfs:subClassOf ex:Agreement .
+ex:SignedDocument a owl:Class ; rdfs:label "Signed document"@en .
+ex:SignedAgreement a owl:Class ; rdfs:label "Signed agreement"@en ;
+    rdfs:subClassOf ex:WrittenAgreement , ex:SignedDocument .
+ex:Party a owl:Class ; rdfs:label "Party"@en .
+
+ex:hasParty a owl:ObjectProperty ; rdfs:label "has party"@en ;
+    rdfs:domain ex:Agreement ; rdfs:range ex:Party .
+ex:hasMainParty a owl:ObjectProperty , owl:FunctionalProperty ; rdfs:subPropertyOf ex:hasParty .
+ex:isPartyTo a owl:ObjectProperty ; owl:inverseOf ex:hasParty .
+ex:signedOn a owl:DatatypeProperty ; rdfs:range xsd:date .
+ex:internalNote a owl:AnnotationProperty .
+
+ex:agreement1 a owl:NamedIndividual , ex:SignedAgreement ; rdfs:label "Agreement 1"@en ;
+    ex:hasParty ex:partyA ; ex:signedOn "2020-01-01"^^xsd:date ; ex:internalNote "draft" .
+ex:partyA a owl:NamedIndividual , ex:Party ; rdfs:label "Party A"@en .

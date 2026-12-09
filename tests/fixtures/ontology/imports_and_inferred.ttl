@@ -1,0 +1,14 @@
+# Synthetic fixture: an owl:imports that cannot be resolved, a parent declared only in that
+# missing import, and a subClassOf edge that a reasoner would infer (materialised here).
+@prefix ex: <http://example.org/onto#> .
+@prefix ext: <http://example.org/external#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://example.org/onto> a owl:Ontology ; owl:imports <http://example.org/external> .
+
+ex:Agreement a owl:Class ; rdfs:subClassOf ext:Arrangement .
+ex:WrittenAgreement a owl:Class ; rdfs:subClassOf ex:Agreement .
+ex:SignedAgreement a owl:Class ; rdfs:subClassOf ex:WrittenAgreement .
+# Implied by the two edges above; present as if exported with inferences.
+ex:SignedAgreement rdfs:subClassOf ex:Agreement .

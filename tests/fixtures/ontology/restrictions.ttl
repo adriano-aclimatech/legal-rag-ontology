@@ -1,0 +1,28 @@
+# Synthetic fixture: one class carrying each restriction kind.
+@prefix ex: <http://example.org/onto#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+@prefix xsd: <http://www.w3.org/2001/XMLSchema#> .
+
+<http://example.org/onto> a owl:Ontology .
+
+ex:Agreement a owl:Class ;
+    rdfs:subClassOf
+        [ a owl:Restriction ; owl:onProperty ex:hasParty ; owl:someValuesFrom ex:Party ] ,
+        [ a owl:Restriction ; owl:onProperty ex:governedBy ; owl:allValuesFrom ex:Law ] ,
+        [ a owl:Restriction ; owl:onProperty ex:hasStatus ; owl:hasValue ex:active ] ,
+        [ a owl:Restriction ; owl:onProperty ex:hasParty ;
+          owl:minQualifiedCardinality "2"^^xsd:nonNegativeInteger ; owl:onClass ex:Party ] ,
+        [ a owl:Restriction ; owl:onProperty ex:hasTitle ;
+          owl:maxCardinality "1"^^xsd:nonNegativeInteger ] ,
+        [ a owl:Restriction ; owl:onProperty ex:hasStatus ;
+          owl:cardinality "1"^^xsd:nonNegativeInteger ] .
+
+ex:Party a owl:Class .
+ex:Law a owl:Class .
+ex:Status a owl:Class .
+ex:active a owl:NamedIndividual , ex:Status .
+ex:hasParty a owl:ObjectProperty .
+ex:governedBy a owl:ObjectProperty .
+ex:hasStatus a owl:ObjectProperty .
+ex:hasTitle a owl:DatatypeProperty .
