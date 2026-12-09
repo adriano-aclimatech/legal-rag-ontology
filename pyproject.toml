@@ -1,6 +1,6 @@
 [project]
 name = "legal-rag"
-version = "0.0.0"  # managed by python-semantic-release (Task 1.1); never edit by hand
+version = "0.1.0"  # managed by python-semantic-release (Task 1.1); never edit by hand
 description = "Retrieval layer that stores a legal ontology in Neo4j and Qdrant and returns structured context."
 readme = "README.md"
 requires-python = ">=3.11"
