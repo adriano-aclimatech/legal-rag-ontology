@@ -4,7 +4,9 @@ version = "0.1.0"  # managed by python-semantic-release (Task 1.1); never edit b
 description = "Retrieval layer that stores a legal ontology in Neo4j and Qdrant and returns structured context."
 readme = "README.md"
 requires-python = ">=3.11"
-dependencies = []
+dependencies = [
+    "pyshacl>=0.40.2",
+]
 
 [dependency-groups]
 dev = [
