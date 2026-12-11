@@ -53,7 +53,7 @@ Purpose: Remove technical uncertainty before building. Each spike produces a rep
 | 1.3-spike | `[spike]` `[lane:gate]` `[tdd:skip:spike]` PT-BR embeddings: compare multilingual-e5-large, maritalk-embedding and text-embedding-3-large on about 50 term pairs supplied by the owner (correct vs. incorrect), kept out of git | Report (no term lists): similarity on correct vs. incorrect pairs, latency, cost, whether data leaves the machine; recommendation (OD-1) | 1.2-spike | cc:TODO |
 | 1.4-spike | `[spike]` `[lane:gate]` `[tdd:skip:spike]` Infrastructure: validate `compose.yml` under Podman (the user starts it), import the ontology into Neo4j (n10s and generated Cypher), create the Qdrant dense + sparse collection, 2-hop traversal | Report: (a) n10s vs. generated Cypher, what each preserves, in particular restrictions (OD-3); (b) 2-hop Cypher returns the expected result; (c) Qdrant hybrid search works; (d) `compose.yml` adjusted (pinned versions, credentials from env) | 1.2-spike | cc:TODO |
 | 1.5 | `[lane:gate]` `[tdd:skip:decision]` Close OD-1, OD-2, OD-3 from the spike reports and record them as ADRs through nabu `record-decision` | `docs/decisions/` has one ADR per decision, each citing its spike report; spec.md §4, §6 and §9 updated; `node docs/_nabu/scripts/check.mjs` passes | 1.2, 1.3, 1.4 | cc:TODO |
-| 1.6-spike | `[spike]` `[lane:gate]` `[tdd:skip:spike]` Formal verification feasibility: can Lean 4 or Z3 validate downstream reasoning (LLM premises, queries) against an OWL ontology's type system? Survey LegalLean, L4M, and similar frameworks. Test translating a small OWL fixture to Lean dependent types and Z3 constraints. | Report: (a) what exists (LegalLean, L4M, Yale prototype, ARc); (b) OWL → Lean/Z3 translation feasibility; (c) what can be validated (type correctness, logical validity, completeness); (d) what cannot (semantic correctness, domain-specific rules); (e) recommendation: build, defer, or drop | 1.2-spike | cc:TODO |
+| 1.6-spike | `[spike]` `[lane:gate]` `[tdd:skip:spike]` Formal verification feasibility: can Lean 4 or Z3 validate downstream reasoning (LLM premises, queries) against an OWL ontology's type system? Survey LegalLean, L4M, and similar frameworks. Test translating a small OWL fixture to Lean dependent types and Z3 constraints. | Report: (a) what exists (LegalLean, L4M, Yale prototype, ARc); (b) OWL → Lean/Z3 translation feasibility; (c) what can be validated (type correctness, logical validity, completeness); (d) what cannot (semantic correctness, domain-specific rules); (e) recommendation: build, defer, or drop | 1.2-spike | cc:DONE (#43) |
 
 ---
 
@@ -131,7 +131,7 @@ Purpose: If the 1.6-spike recommends building, add a formal verification layer t
 | OD-3 | Neo4j import: n10s vs. generated Cypher | Task 1.5 |
 | OD-4 | Is a reranker needed? | Task 3.3 |
 | OD-6 | Deprecated entities and shared labels | Task 1.5 |
-| OD-7 | Formal verification: build, defer, or drop? | Task 6.0 |
+| OD-7 | Formal verification: defer to future work. Phase 6 remains in plan but not scheduled. Revisit after Tasks 2.0 and 2.5 complete. | Task 6.0 (deferred) |
 
 Closed: Neo4j from phase 1 (spec D3); OD-5 (the ontology file is not tracked, path via env).
 
