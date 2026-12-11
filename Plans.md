@@ -53,6 +53,7 @@ Purpose: Remove technical uncertainty before building. Each spike produces a rep
 | 1.3-spike | `[spike]` `[lane:gate]` `[tdd:skip:spike]` PT-BR embeddings: compare multilingual-e5-large, maritalk-embedding and text-embedding-3-large on about 50 term pairs supplied by the owner (correct vs. incorrect), kept out of git | Report (no term lists): similarity on correct vs. incorrect pairs, latency, cost, whether data leaves the machine; recommendation (OD-1) | 1.2-spike | cc:TODO |
 | 1.4-spike | `[spike]` `[lane:gate]` `[tdd:skip:spike]` Infrastructure: validate `compose.yml` under Podman (the user starts it), import the ontology into Neo4j (n10s and generated Cypher), create the Qdrant dense + sparse collection, 2-hop traversal | Report: (a) n10s vs. generated Cypher, what each preserves, in particular restrictions (OD-3); (b) 2-hop Cypher returns the expected result; (c) Qdrant hybrid search works; (d) `compose.yml` adjusted (pinned versions, credentials from env) | 1.2-spike | cc:TODO |
 | 1.5 | `[lane:gate]` `[tdd:skip:decision]` Close OD-1, OD-2, OD-3 from the spike reports and record them as ADRs through nabu `record-decision` | `docs/decisions/` has one ADR per decision, each citing its spike report; spec.md §4, §6 and §9 updated; `node docs/_nabu/scripts/check.mjs` passes | 1.2, 1.3, 1.4 | cc:TODO |
+| 1.6-spike | `[spike]` `[lane:gate]` `[tdd:skip:spike]` Formal verification feasibility: can Lean 4 or Z3 validate downstream reasoning (LLM premises, queries) against an OWL ontology's type system? Survey LegalLean, L4M, and similar frameworks. Test translating a small OWL fixture to Lean dependent types and Z3 constraints. | Report: (a) what exists (LegalLean, L4M, Yale prototype, ARc); (b) OWL → Lean/Z3 translation feasibility; (c) what can be validated (type correctness, logical validity, completeness); (d) what cannot (semantic correctness, domain-specific rules); (e) recommendation: build, defer, or drop | 1.2-spike | cc:TODO |
 
 ---
 
@@ -62,11 +63,13 @@ Purpose: A repeatable pipeline that turns the ontology file into a graph and a v
 
 | Task | Content | DoD | Depends | Status |
 |---|---|---|---|---|
-| 2.1 | `[lane:gate]` `[tdd:required]` rdflib parser → domain entities (`OntologyEntity`) and edges, following the spike's chosen strategy, with class restrictions flattened into edges (spec rule 7) | `pytest tests/test_owl_parser.py` PASSES on synthetic fixtures; covers every construct listed in spec §3, including blank nodes, existential and universal restrictions, inverse-property restrictions, opaque IRIs, an entity with no label or definition | 1.5 | cc:TODO |
+| 2.0 | `[lane:gate]` `[tdd:required]` Pre-ingestion validation: run OWL reasoner (HermiT via owlready2) on the ontology file before parsing. Report consistency, unsatisfiable classes, and classification. Fail ingestion if inconsistent; warn on unsatisfiable classes. | `pytest tests/test_owl_validation.py` PASSES on synthetic fixtures (consistent ontology passes, inconsistent ontology fails with clear error, unsatisfiable classes are reported); CLI prints validation report before parsing | 1.5 | cc:TODO |
+| 2.1 | `[lane:gate]` `[tdd:required]` rdflib parser → domain entities (`OntologyEntity`) and edges, following the spike's chosen strategy, with class restrictions flattened into edges (spec rule 7) | `pytest tests/test_owl_parser.py` PASSES on synthetic fixtures; covers every construct listed in spec §3, including blank nodes, existential and universal restrictions, inverse-property restrictions, opaque IRIs, an entity with no label or definition | 2.0 | cc:TODO |
 | 2.2 | `[lane:gate]` `[tdd:required]` Serializer: entity → embeddable text (label, definition annotations, parents, relations) | `pytest tests/test_entity_serializer.py` PASSES; covers a class without a definition, multiple parents, a functional property; output is deterministic | 2.1 | cc:TODO |
 | 2.3 | `[lane:gate]` `[tdd:required]` Neo4j upsert (approach from OD-3), idempotent by URI | `pytest -m integration tests/test_neo4j_upsert.py` PASSES; re-ingestion creates no duplicates; relations are navigable edges; restriction edges keep their kind; 2-hop returns the expected result | 2.1 | cc:TODO |
 | 2.4 | `[lane:gate]` `[tdd:required]` Embedding + Qdrant upsert (dense + sparse), payload per spec §6, idempotent by content hash | `pytest -m integration tests/test_qdrant_upsert.py` PASSES; dense and sparse vectors present; only changed entities are re-embedded; payload references the Neo4j node key | 2.2, 2.3 | cc:TODO |
-| 2.5 | `[lane:gate]` `[tdd:required]` CLI: `python -m legal_rag ingest --file <ontology> [--dry-run] [--force]` | `--dry-run` prints counts without writing; `--force` re-embeds everything; progress and errors on output; ingests into both databases; ingesting a fixture ontology completes | 2.4 | cc:TODO |
+| 2.5 | `[lane:gate]` `[tdd:required]` Post-extraction validation: SHACL check on extracted entities before upsert. Validate that entities conform to ontology constraints (cardinality, value types, required properties). Report violations; fail ingestion on critical violations. | `pytest tests/test_shacl_validation.py` PASSES on synthetic fixtures (valid entities pass, invalid entities fail with clear error); validation runs after parsing, before upsert | 2.1 | cc:TODO |
+| 2.6 | `[lane:gate]` `[tdd:required]` CLI: `python -m legal_rag ingest --file <ontology> [--dry-run] [--force]` | `--dry-run` prints counts without writing; `--force` re-embeds everything; progress and errors on output; ingests into both databases; ingesting a fixture ontology completes; validation reports are printed | 2.4, 2.5 | cc:TODO |
 
 ---
 
@@ -106,6 +109,19 @@ Purpose: Document the system with the nabu method and judge whether the framewor
 
 ---
 
+## Phase 6: Formal Verification Layer (conditional on 1.6-spike)
+
+Purpose: If the 1.6-spike recommends building, add a formal verification layer that validates downstream reasoning (LLM premises, queries) against the ontology's type system. This is research-grade and may be deferred or dropped based on the spike results.
+
+| Task | Content | DoD | Depends | Status |
+|---|---|---|---|---|
+| 6.0 | `[lane:gate]` `[tdd:skip:decision]` Decision gate: based on 1.6-spike report, decide whether to build the formal verification layer, defer it, or drop it. If build, record as ADR and proceed to 6.1. If defer/drop, record rationale and close phase. | ADR in `docs/decisions/` with the decision and rationale; if build, spec.md updated with formal verification requirements; if defer/drop, phase closed | 1.6-spike | cc:TODO |
+| 6.1 | `[lane:gate]` `[tdd:required]` OWL → Lean/Z3 translator: convert ontology type system (classes, properties, constraints) to Lean dependent types or Z3 constraints. Generic — works for any OWL file. | `pytest tests/test_owl_to_lean.py` or `test_owl_to_z3.py` PASSES on synthetic fixtures; translation covers classes, properties, restrictions, disjointness; output is valid Lean/Z3 code | 6.0 | cc:TODO |
+| 6.2 | `[lane:gate]` `[tdd:required]` Reasoning validator: validate downstream reasoning (LLM premises, queries) against the translated type system. Return type errors when reasoning violates ontology constraints. | `pytest tests/test_reasoning_validation.py` PASSES on synthetic fixtures (valid reasoning passes, type errors are caught and reported); validator is generic (not domain-specific) | 6.1 | cc:TODO |
+| 6.3 | `[lane:gate]` `[tdd:required]` Integration: wire formal verification into the query pipeline. Optional flag `--validate-reasoning` enables validation; without it, behavior is unchanged. | `pytest -m integration tests/test_formal_verification_integration.py` PASSES; validation runs on query results when flag is set; performance overhead measured and recorded | 6.2, 3.4 | cc:TODO |
+
+---
+
 ## Open Decisions
 
 | ID | Decision | Closes in |
@@ -115,6 +131,7 @@ Purpose: Document the system with the nabu method and judge whether the framewor
 | OD-3 | Neo4j import: n10s vs. generated Cypher | Task 1.5 |
 | OD-4 | Is a reranker needed? | Task 3.3 |
 | OD-6 | Deprecated entities and shared labels | Task 1.5 |
+| OD-7 | Formal verification: build, defer, or drop? | Task 6.0 |
 
 Closed: Neo4j from phase 1 (spec D3); OD-5 (the ontology file is not tracked, path via env).
 
@@ -123,8 +140,11 @@ Closed: Neo4j from phase 1 (spec D3); OD-5 (the ontology file is not tracked, pa
 ## Risk Notes
 
 - **Wrong ontology mapping**: if the parser drops restrictions, blank nodes or imports, the graph is incomplete without warning. Mitigation: the spike 1.2 survey and fixture tests per construct in 2.1.
+- **Inconsistent ontology input**: real ontologies may have logical inconsistencies (contradictory axioms, unsatisfiable classes). Mitigation: Task 2.0 validates the ontology before ingestion and reports issues.
+- **Extracted data violating constraints**: parsed entities may not conform to ontology constraints (wrong cardinality, missing required properties). Mitigation: Task 2.5 validates extracted data with SHACL before upsert.
 - **Work-in-progress input**: real ontologies change and have gaps (unlabeled classes, opaque IRIs, deprecated entities). Ingestion must tolerate gaps and report them instead of failing.
 - **Embedding drift**: changing the model forces re-embedding everything; the content hash (2.4) only covers file changes, not model changes. The model name goes in the payload or the collection name.
 - **Quality without a baseline**: thresholds are set only after measurement (3.1, 4.2), never before.
 - **Legal data at a remote service**: if the embedding model is remote, the ontology leaves the machine. Explicit decision in OD-1.
 - **Unvalidated CI**: workflows from Task 1.1 are reported as unvalidated until they have actually run on GitHub.
+- **Formal verification feasibility**: the 1.6-spike will determine whether Lean/Z3 validation of downstream reasoning is feasible. If not feasible, Phase 6 is deferred or dropped (OD-7).
