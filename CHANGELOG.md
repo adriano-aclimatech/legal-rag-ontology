@@ -2,6 +2,19 @@
 
 <!-- version list -->
 
+## v0.3.1 (2026-12-12)
+
+### Bug Fixes
+
+- Update lockfile automatically after release version bump
+  ([`860cc30`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/860cc30658870c9189d6210053cbcda1c2f03af0))
+
+### Build System
+
+- Update lockfile for version 0.3.0
+  ([`4d381f0`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/4d381f04f875aafd1a8996aa645f5eb4d2c0de99))
+
+
 ## v0.3.0 (2026-12-12)
 
 ### Features
