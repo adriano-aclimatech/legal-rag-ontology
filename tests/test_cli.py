@@ -5,7 +5,7 @@ from unittest.mock import MagicMock, patch
 
 import pytest
 
-from legal_rag.cli import main, run_ingest
+from legal_rag.cli import main, run_ingest, run_query
 
 
 @pytest.fixture
@@ -55,6 +55,43 @@ def test_main_ingest_command(sample_ontology: Path) -> None:
         result = main()
 
     assert result == 0
+
+
+def test_run_query_basic(capsys: pytest.CaptureFixture[str]) -> None:
+    """Test that run_query outputs basic information."""
+    result = run_query("test query", output_json=False)
+
+    assert result == 0
+    captured = capsys.readouterr()
+    assert "Querying: test query" in captured.out
+    assert "Query: test query" in captured.out
+    assert "Entities: 0" in captured.out
+    assert "Relations: 0" in captured.out
+
+
+def test_run_query_json_output(capsys: pytest.CaptureFixture[str]) -> None:
+    """Test that run_query outputs JSON when requested."""
+    result = run_query("test query", output_json=True)
+
+    assert result == 0
+    captured = capsys.readouterr()
+    # Should be valid JSON (no "Querying" prefix)
+    import json
+
+    data = json.loads(captured.out)
+    assert data["query"] == "test query"
+    assert "entities" in data
+    assert "relations" in data
+
+
+def test_main_query_command(capsys: pytest.CaptureFixture[str]) -> None:
+    """Test that main can parse query command."""
+    with patch("sys.argv", ["legal_rag", "query", "test query"]):
+        result = main()
+
+    assert result == 0
+    captured = capsys.readouterr()
+    assert "Querying: test query" in captured.out
 
 
 def test_run_ingest_dry_run(sample_ontology: Path, capsys: pytest.CaptureFixture[str]) -> None:
