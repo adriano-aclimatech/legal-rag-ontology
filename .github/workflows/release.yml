@@ -29,15 +29,3 @@ jobs:
       - uses: python-semantic-release/python-semantic-release@v10
         with:
           github_token: ${{ secrets.RELEASE_TOKEN }}
-      # Update lockfile after version bump so CI doesn't fail on `uv sync --locked`
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.13"
-      - uses: astral-sh/setup-uv@v7
-      - run: uv lock
-      - run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add uv.lock
-          git diff --cached --quiet || git commit -m "build: update lockfile after release [skip ci]"
-          git push
