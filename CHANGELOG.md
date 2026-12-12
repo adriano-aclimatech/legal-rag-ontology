@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v0.4.6 (2026-12-12)
+
+### Bug Fixes
+
+- Revert release workflow to original state
+  ([`cdf4799`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/cdf479918f2500e597341f1f9df377ad09d82538))
+
+
 ## v0.4.5 (2026-12-12)
 
 ### Bug Fixes
