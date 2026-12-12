@@ -1,6 +1,7 @@
 # Local hooks only (no network). Install with `uv run pre-commit install --hook-type pre-commit
 # --hook-type commit-msg`. pre-commit refuses to install when `core.hooksPath` is set globally;
 # in that case run the same checks with `uv run pre-commit run --all-files`.
+exclude: ^reports/
 repos:
   - repo: local
     hooks:
@@ -17,6 +18,12 @@ repos:
       - id: mypy
         name: mypy
         entry: uv run mypy
+        language: system
+        types: [python]
+        pass_filenames: false
+      - id: pytest
+        name: pytest
+        entry: uv run pytest -q
         language: system
         types: [python]
         pass_filenames: false
