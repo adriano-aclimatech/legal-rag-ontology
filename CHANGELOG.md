@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v0.10.0 (2026-12-12)
+
+### Features
+
+- Ingestion CLI with validation pipeline (task 2.6)
+  ([`8dd5f93`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/8dd5f93a1c6acedb1ede515df6212f3ed35fe103))
+
+
 ## v0.9.0 (2026-12-12)
 
 ### Build System
