@@ -2,6 +2,27 @@
 
 <!-- version list -->
 
+## v0.7.0 (2026-12-12)
+
+### Bug Fixes
+
+- Add type ignore for neo4j import
+  ([`424e7b9`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/424e7b9f11c60ab7040a640272025e16a4abc4ac))
+
+- Remove unused type ignore for neo4j
+  ([`c9201d9`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/c9201d952304cb5721d447c375e860f7aca4b1cc))
+
+### Build System
+
+- Add neo4j dependency
+  ([`b31e721`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/b31e721edc3ce63c5cdc696fc6737fcd94c1164d))
+
+### Features
+
+- Neo4j adapter with idempotent upsert (task 2.3)
+  ([`2ee0ae7`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/2ee0ae7b2b373a44c4366befeef3f1b22ea18f99))
+
+
 ## v0.6.0 (2026-12-12)
 
 ### Features
