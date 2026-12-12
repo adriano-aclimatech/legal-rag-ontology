@@ -2,6 +2,19 @@
 
 <!-- version list -->
 
+## v0.9.0 (2026-12-12)
+
+### Build System
+
+- Add pytest to pre-commit hooks, exclude reports/
+  ([`f984686`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/f984686a7e3dc7597987efb3eae421a818c90fa0))
+
+### Features
+
+- Ingestion CLI with validation pipeline (task 2.6)
+  ([`412d1ef`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/412d1efb0c721e2455a0247fc3743a5f6e5c95bf))
+
+
 ## v0.8.0 (2026-12-12)
 
 ### Features
