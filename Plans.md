@@ -82,7 +82,7 @@ Purpose: Given a query, return structured context (spec §6, query output). No g
 | 3.0 | `[lane:gate]` `[tdd:skip:eval]` Evaluation set: 30-50 queries with the expected entity URIs and relations, confirmed by the user | `eval/queries.jsonl` (query, expected_uris, optional expected_relations); user confirmed each item | 2.5 | cc:TODO |
 | 3.1 | `[lane:gate]` `[tdd:required]` Hybrid retriever: query → Qdrant (dense + sparse) → top-k with separate scores; optional filters on `entity_type` and `types` | `pytest tests/test_hybrid_retriever.py` PASSES; recall@k over 3.0 measured and recorded as the baseline (no invented threshold) | 3.0 | cc:TODO |
 | 3.2 | `[lane:gate]` `[tdd:required]` Graph expansion: from the top-k, expand N hops in Neo4j (N and predicates configurable) | `pytest -m integration tests/test_graph_expansion.py` PASSES; expanded items marked `origin: graph_expansion` with `hops`; no cycles or duplicates; coverage of expected relations over 3.0 measured | 3.1 | cc:TODO |
-| 3.3 | `[lane:gate]` `[tdd:skip:decision]` Reranker decision (OD-4): compare hybrid vs. hybrid + expansion vs. + reranker on 3.0; record as an ADR | ADR with a metrics table and the decision; if yes, it becomes task 3.3b with TDD | 3.2 | cc:TODO |
+| 3.3 | `[lane:gate]` `[tdd:skip:decision]` Reranker decision (OD-4): compare hybrid vs. hybrid + expansion vs. + reranker on 3.0; record as an ADR | ADR with a metrics table and the decision; if yes, it becomes task 3.3b with TDD | 3.2 | cc:DONE (#90) |
 | 3.4 | `[lane:gate]` `[tdd:required]` Context assembly: `retrieve(query) -> dict` per the spec §6 contract, plus a thin CLI `python -m legal_rag query "..." [--json]` | `pytest tests/test_retrieve_contract.py` PASSES (schema validated; every entity has a URI and `source_version`); CLI prints the JSON; no LLM call anywhere | 3.2 | cc:TODO |
 
 ---
@@ -127,9 +127,8 @@ Purpose: Layered validation architecture for downstream reasoning. Each layer is
 
 | ID | Decision | Closes in |
 |----|----------|-----------|
-| OD-4 | Is a reranker needed? | Task 3.3 |
 
-Closed: Neo4j from phase 1 (spec D3); OD-5 (the ontology file is not tracked, path via env); OD-1 (PT-BR embedding model, ADR 0003); OD-2 (inferred vs. asserted, ADR 0004); OD-3 (Neo4j import approach, ADR 0005); OD-6 (deprecated entities and shared labels, ADR 0006); OD-7 (formal verification architecture, ADR 0002).
+Closed: Neo4j from phase 1 (spec D3); OD-5 (the ontology file is not tracked, path via env); OD-1 (PT-BR embedding model, ADR 0003); OD-2 (inferred vs. asserted, ADR 0004); OD-3 (Neo4j import approach, ADR 0005); OD-6 (deprecated entities and shared labels, ADR 0006); OD-7 (formal verification architecture, ADR 0002); OD-4 (reranker for legal ontology retrieval, ADR 0007).
 
 ---
 
