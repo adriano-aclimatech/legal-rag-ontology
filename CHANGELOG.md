@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v0.4.5 (2026-12-12)
+
+### Bug Fixes
+
+- Remove --locked from CI
+  ([`c47da1f`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/c47da1f99ae1c7b06e4ca995ca8a114ebf69aa42))
+
+
 ## v0.4.4 (2026-12-12)
 
 ### Bug Fixes
