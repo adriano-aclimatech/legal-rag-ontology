@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v0.14.0 (2026-12-12)
+
+### Features
+
+- Graph expansion with Neo4j traversal (task 3.2)
+  ([`d91ba00`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/d91ba00640c78fdb48c3db1d221fa4e735ca5964))
+
+
 ## v0.13.0 (2026-12-12)
 
 ### Features
