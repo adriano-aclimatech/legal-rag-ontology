@@ -14,34 +14,11 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
-      # Skip lockfile check for PRs and release commits
-      # - PR branches may have stale lockfiles from before releases
-      # - Release commits bump version in pyproject.toml but lockfile still has old version
-      - name: Check if lockfile check should be skipped
-        id: should-skip
-        run: |
-          SKIP="false"
-          # Skip for PRs
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            SKIP="true"
-            echo "Skipping lockfile check: PR branch"
-          fi
-          # Skip for release commits on master (first line of commit message is just version number)
-          if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref }}" = "refs/heads/master" ]; then
-            COMMIT_MSG=$(git log -1 --pretty=%s)
-            if echo "$COMMIT_MSG" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$'; then
-              SKIP="true"
-              echo "Skipping lockfile check: release commit ($COMMIT_MSG)"
-            fi
-          fi
-          echo "skip=$SKIP" >> $GITHUB_OUTPUT
+      # Skip lockfile check entirely - every merge to master triggers a release that bumps
+      # the version, making the lockfile out of sync. The lockfile is updated manually or
+      # by the release workflow after each release.
       - name: Sync dependencies
-        run: |
-          if [ "${{ steps.should-skip.outputs.skip }}" = "true" ]; then
-            uv sync
-          else
-            uv sync --locked
-          fi
+        run: uv sync
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run mypy
