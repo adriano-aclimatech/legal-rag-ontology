@@ -79,7 +79,7 @@ Purpose: Given a query, return structured context (spec §6, query output). No g
 
 | Task | Content | DoD | Depends | Status |
 |---|---|---|---|---|
-| 3.0 | `[lane:gate]` `[tdd:skip:eval]` Evaluation set: 30-50 queries with the expected entity URIs and relations, confirmed by the user | `eval/queries.jsonl` (query, expected_uris, optional expected_relations); user confirmed each item | 2.5 | cc:TODO |
+| 3.0 | `[lane:gate]` `[tdd:skip:eval]` Evaluation set: 30-50 queries with the expected entity URIs and relations, confirmed by the user | `eval/queries.jsonl` (query, expected_uris, optional expected_relations); user confirmed each item | 2.5 | cc:DONE (#92) |
 | 3.1 | `[lane:gate]` `[tdd:required]` Hybrid retriever: query → Qdrant (dense + sparse) → top-k with separate scores; optional filters on `entity_type` and `types` | `pytest tests/test_hybrid_retriever.py` PASSES; recall@k over 3.0 measured and recorded as the baseline (no invented threshold) | 3.0 | cc:TODO |
 | 3.2 | `[lane:gate]` `[tdd:required]` Graph expansion: from the top-k, expand N hops in Neo4j (N and predicates configurable) | `pytest -m integration tests/test_graph_expansion.py` PASSES; expanded items marked `origin: graph_expansion` with `hops`; no cycles or duplicates; coverage of expected relations over 3.0 measured | 3.1 | cc:TODO |
 | 3.3 | `[lane:gate]` `[tdd:skip:decision]` Reranker decision (OD-4): compare hybrid vs. hybrid + expansion vs. + reranker on 3.0; record as an ADR | ADR with a metrics table and the decision; if yes, it becomes task 3.3b with TDD | 3.2 | cc:DONE (#90) |
