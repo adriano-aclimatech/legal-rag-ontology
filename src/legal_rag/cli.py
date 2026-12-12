@@ -1,10 +1,12 @@
-"""CLI for the legal-rag ontology ingestion pipeline.
+"""CLI for the legal-rag ontology ingestion and query pipeline.
 
 Usage:
     python -m legal_rag ingest --file <ontology> [--dry-run] [--force]
+    python -m legal_rag query "<query>" [--json]
 """
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -27,10 +29,17 @@ def main() -> int:
     )
     ingest_parser.add_argument("--force", action="store_true", help="Re-embed all entities")
 
+    # Query command
+    query_parser = subparsers.add_parser("query", help="Query the ontology")
+    query_parser.add_argument("query", type=str, help="Query string")
+    query_parser.add_argument("--json", action="store_true", help="Output as JSON")
+
     args = parser.parse_args()
 
     if args.command == "ingest":
         return run_ingest(args.file, args.dry_run, args.force)
+    elif args.command == "query":
+        return run_query(args.query, args.json)
     else:
         parser.print_help()
         return 1
@@ -117,6 +126,37 @@ def run_ingest(ontology_file: Path, dry_run: bool, force: bool) -> int:
     print(f"✓ Serialized {len(entities)} entities for embedding")
 
     print("\n✓ Ingestion complete!")
+    return 0
+
+
+def run_query(query: str, output_json: bool) -> int:
+    """Run a query against the ontology.
+
+    Args:
+        query: Query string.
+        output_json: If True, output as JSON.
+
+    Returns:
+        Exit code (0 for success, 1 for failure).
+    """
+    if not output_json:
+        print(f"Querying: {query}")
+
+    # TODO: Implement actual query logic
+    # For now, return a placeholder context
+    context = {
+        "query": query,
+        "entities": [],
+        "relations": [],
+    }
+
+    if output_json:
+        print(json.dumps(context, indent=2))
+    else:
+        print(f"\nQuery: {context['query']}")
+        print(f"Entities: {len(context['entities'])}")
+        print(f"Relations: {len(context['relations'])}")
+
     return 0
 
 
