@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v0.3.0 (2026-12-12)
+
+### Features
+
+- Add post-extraction SHACL validation (task 2.5)
+  ([`e7c529f`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/e7c529fc637751f1bb85d4e1199027d3941ba7fc))
+
+
 ## v0.2.0 (2026-12-12)
 
 ### Build System
