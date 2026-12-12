@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v0.8.0 (2026-12-12)
+
+### Features
+
+- Qdrant adapter with dense+sparse vectors and content hash (task 2.4)
+  ([`b00226c`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/b00226cbdbc880aeaef4f64929c14bc7e2f96e11))
+
+
 ## v0.7.0 (2026-12-12)
 
 ### Bug Fixes
