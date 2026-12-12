@@ -2,6 +2,19 @@
 
 <!-- version list -->
 
+## v0.4.4 (2026-12-12)
+
+### Bug Fixes
+
+- Update lockfile as part of release workflow
+  ([`97f75dc`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/97f75dcd492e6ff240be714a96aefd84f4b875b3))
+
+### Build System
+
+- Update lockfile for version 0.4.3
+  ([`40468f7`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/40468f71907bca66a4947a53d39ba7bce779d188))
+
+
 ## v0.4.3 (2026-12-12)
 
 ### Bug Fixes
