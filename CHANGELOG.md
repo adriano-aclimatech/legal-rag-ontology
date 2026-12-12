@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v0.15.0 (2026-12-12)
+
+### Features
+
+- Context assembly and query CLI (task 3.4)
+  ([`9a0770c`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/9a0770c6691d6254118dc2a14b38bcf2fee00c80))
+
+
 ## v0.14.0 (2026-12-12)
 
 ### Features
