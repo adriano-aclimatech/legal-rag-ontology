@@ -2,6 +2,19 @@
 
 <!-- version list -->
 
+## v0.4.2 (2026-12-12)
+
+### Bug Fixes
+
+- Use commit subject line for release commit detection
+  ([`d823f47`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/d823f478d7beab8c076124d6d79417ae9cb3c97a))
+
+### Build System
+
+- Update lockfile for version 0.4.0
+  ([`6b484af`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/6b484af0ddda1729d9c924a04c79999e66452202))
+
+
 ## v0.4.1 (2026-12-12)
 
 ### Bug Fixes
