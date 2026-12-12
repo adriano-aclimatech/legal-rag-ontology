@@ -29,3 +29,23 @@ jobs:
       - uses: python-semantic-release/python-semantic-release@v10
         with:
           github_token: ${{ secrets.RELEASE_TOKEN }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - uses: astral-sh/setup-uv@v7
+      - name: Update lockfile and amend release commit
+        run: |
+          # Check if semantic-release created a new release
+          if git diff HEAD~1 --name-only | grep -q "pyproject.toml"; then
+            echo "Release detected, updating lockfile"
+            uv lock
+            git config user.name "github-actions[bot]"
+            git config user.email "github-actions[bot]@users.noreply.github.com"
+            git add uv.lock
+            # Amend the release commit to include the lockfile update
+            git commit --amend --no-edit
+            # Now push the amended commit
+            git push origin master
+          else
+            echo "No release created, nothing to do"
+          fi
