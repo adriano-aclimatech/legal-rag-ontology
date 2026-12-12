@@ -2,6 +2,19 @@
 
 <!-- version list -->
 
+## v0.4.1 (2026-12-12)
+
+### Bug Fixes
+
+- Skip lockfile check for release commits on master
+  ([`9aa3c21`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/9aa3c219cbb24b27232573209513012966c70805))
+
+### Documentation
+
+- Formal verification architecture ADR (task 6.0)
+  ([`fe2e8aa`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/fe2e8aa1233c352d6a43df4579d7884de3369e3c))
+
+
 ## v0.4.0 (2026-12-12)
 
 ### Build System
