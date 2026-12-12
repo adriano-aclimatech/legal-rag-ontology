@@ -6,7 +6,7 @@ Uses MERGE to ensure no duplicates on re-ingestion.
 
 from typing import Protocol
 
-from neo4j import Driver, GraphDatabase
+from neo4j import Driver, GraphDatabase  # type: ignore[import-not-found]
 
 from legal_rag.domain.entities import Edge, OntologyEntity
 
