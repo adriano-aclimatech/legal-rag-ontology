@@ -109,16 +109,17 @@ Purpose: Document the system with the nabu method and judge whether the framewor
 
 ---
 
-## Phase 6: Formal Verification Layer (conditional on 1.6-spike)
+## Phase 6: Formal Verification Layer (modular architecture)
 
-Purpose: If the 1.6-spike recommends building, add a formal verification layer that validates downstream reasoning (LLM premises, queries) against the ontology's type system. This is research-grade and may be deferred or dropped based on the spike results.
+Purpose: Layered validation architecture for downstream reasoning. Each layer is independent and can be added/removed without breaking others.
 
 | Task | Content | DoD | Depends | Status |
 |---|---|---|---|---|
-| 6.0 | `[lane:gate]` `[tdd:skip:decision]` Decision gate: based on 1.6-spike report, decide whether to build the formal verification layer, defer it, or drop it. If build, record as ADR and proceed to 6.1. If defer/drop, record rationale and close phase. | ADR in `docs/decisions/` with the decision and rationale; if build, spec.md updated with formal verification requirements; if defer/drop, phase closed | 1.6-spike | cc:TODO |
-| 6.1 | `[lane:gate]` `[tdd:required]` OWL → Lean/Z3 translator: convert ontology type system (classes, properties, constraints) to Lean dependent types or Z3 constraints. Generic — works for any OWL file. | `pytest tests/test_owl_to_lean.py` or `test_owl_to_z3.py` PASSES on synthetic fixtures; translation covers classes, properties, restrictions, disjointness; output is valid Lean/Z3 code | 6.0 | cc:TODO |
-| 6.2 | `[lane:gate]` `[tdd:required]` Reasoning validator: validate downstream reasoning (LLM premises, queries) against the translated type system. Return type errors when reasoning violates ontology constraints. | `pytest tests/test_reasoning_validation.py` PASSES on synthetic fixtures (valid reasoning passes, type errors are caught and reported); validator is generic (not domain-specific) | 6.1 | cc:TODO |
-| 6.3 | `[lane:gate]` `[tdd:required]` Integration: wire formal verification into the query pipeline. Optional flag `--validate-reasoning` enables validation; without it, behavior is unchanged. | `pytest -m integration tests/test_formal_verification_integration.py` PASSES; validation runs on query results when flag is set; performance overhead measured and recorded | 6.2, 3.4 | cc:TODO |
+| 6.0 | `[lane:gate]` `[tdd:skip:decision]` Architecture decision: modular layered validation (SHACL → Z3 → Lean). Layer 1 (SHACL) is done (Task 2.5). Layer 2 (Z3) builds now. Layer 3 (Lean) adds when needed. Record as ADR. | ADR in `docs/decisions/` documenting the modular architecture, interfaces between layers, and decision to build Z3 now, Lean later | 1.6-spike | cc:TODO |
+| 6.1 | `[lane:gate]` `[tdd:required]` Layer 2: Z3/SMT integration. Generate Z3 constraints from OWL ontology. Validate LLM outputs against Z3 constraints. Return validation result with satisfiability status and unsatisfiability cores. | `pytest tests/test_z3_validation.py` PASSES on synthetic fixtures; constraint generator covers conditional constraints, cross-field validation, arithmetic constraints; validator returns satisfiability status and unsat cores | 6.0, 2.5 | cc:TODO |
+| 6.2 | `[lane:gate]` `[tdd:required]` Layer 2: Integration with query pipeline. Wire Z3 validation into the query pipeline. Optional flag `--validate-logic` enables Z3 validation; without it, behavior is unchanged. Performance overhead measured and recorded. | `pytest -m integration tests/test_z3_integration.py` PASSES; validation runs on query results when flag is set; performance overhead < 20% on benchmark queries | 6.1, 3.4 | cc:TODO |
+| 6.3 | `[lane:gate]` `[tdd:skip:decision]` Layer 3 decision: evaluate whether dependent type constraints (Lean) are needed. Identify specific constraints that require dependent types. If yes, design Lean type system and integration. If no, close Layer 3. | Decision document: either (a) list of dependent type constraints + Lean type design, or (b) rationale for why Z3 is sufficient | 6.2 | cc:TODO |
+| 6.4 | `[lane:gate]` `[tdd:required]` Layer 3: Lean integration (conditional on 6.3). Generate Lean types from OWL ontology. Validate LLM outputs against Lean types. Return proof certificates. Only if 6.3 decides Lean is needed. | `pytest tests/test_lean_validation.py` PASSES on synthetic fixtures; type generator covers dependent types; validator returns proof certificates | 6.3 | cc:TODO |
 
 ---
 
@@ -131,7 +132,7 @@ Purpose: If the 1.6-spike recommends building, add a formal verification layer t
 | OD-3 | Neo4j import: n10s vs. generated Cypher | Task 1.5 |
 | OD-4 | Is a reranker needed? | Task 3.3 |
 | OD-6 | Deprecated entities and shared labels | Task 1.5 |
-| OD-7 | Formal verification: build, defer, or drop? | Task 6.0 |
+| OD-7 | Formal verification: modular layered architecture. Layer 1 (SHACL) done. Layer 2 (Z3) build now. Layer 3 (Lean) add when needed. Architecture supports migration. | Task 6.0 |
 
 Closed: Neo4j from phase 1 (spec D3); OD-5 (the ontology file is not tracked, path via env).
 
