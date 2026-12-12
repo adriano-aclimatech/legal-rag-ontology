@@ -2,6 +2,22 @@
 
 <!-- version list -->
 
+## v0.11.0 (2026-12-12)
+
+### Documentation
+
+- Close open decisions OD-1, OD-2, OD-3, OD-6 (task 1.5)
+  ([`64a684c`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/64a684cd4baeae1fa07b633652df55d43cb83bb2))
+
+- Infrastructure validation (task 1.4-spike)
+  ([`8df994b`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/8df994bd9b5f5498d4c01f680473ec8357314ecf))
+
+### Features
+
+- Z3/SMT integration for logical validation (task 6.1)
+  ([`c6795f7`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/c6795f79d09ad10631cc4b49b67febfa8ed0c712))
+
+
 ## v0.10.0 (2026-12-12)
 
 ### Features
