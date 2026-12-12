@@ -2,6 +2,19 @@
 
 <!-- version list -->
 
+## v0.3.3 (2026-12-12)
+
+### Bug Fixes
+
+- Only check lockfile on master push, not on PRs
+  ([`0e2fc21`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/0e2fc219a7ea428c3f173470f93a18621c4ce996))
+
+### Documentation
+
+- Update formal verification analysis with modular architecture
+  ([`1456879`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/1456879f0dc59adc304476fba3e297a41ed14999))
+
+
 ## v0.3.2 (2026-12-12)
 
 ### Bug Fixes
