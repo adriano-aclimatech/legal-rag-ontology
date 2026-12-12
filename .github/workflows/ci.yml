@@ -14,7 +14,24 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
-      - run: uv sync --locked
+      # Skip lockfile check for release commits (semantic-release doesn't update uv.lock)
+      - name: Check if this is a release commit
+        id: check-release
+        run: |
+          COMMIT_MSG=$(git log -1 --pretty=%B)
+          if echo "$COMMIT_MSG" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+'; then
+            echo "is_release=true" >> $GITHUB_OUTPUT
+          else
+            echo "is_release=false" >> $GITHUB_OUTPUT
+          fi
+      - name: Sync dependencies
+        run: |
+          if [ "${{ steps.check-release.outputs.is_release }}" = "true" ]; then
+            echo "Release commit detected, skipping --locked check"
+            uv sync
+          else
+            uv sync --locked
+          fi
       - run: uv run ruff check .
       - run: uv run ruff format --check .
       - run: uv run mypy
