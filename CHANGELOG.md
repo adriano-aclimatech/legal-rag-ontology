@@ -2,6 +2,24 @@
 
 <!-- version list -->
 
+## v0.4.0 (2026-12-12)
+
+### Build System
+
+- Update lockfile for version 0.3.3
+  ([`63de1c9`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/63de1c9f25ff743138c3eff7d66cc9156c565f55))
+
+### Documentation
+
+- PT-BR embeddings comparison survey (task 1.3-spike)
+  ([`42672d5`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/42672d58e59e5afe9f48f648f6c80c026ff96474))
+
+### Features
+
+- Add draft compose.yml for Neo4j and Qdrant (task 1.4-spike)
+  ([`975a449`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/975a4490e1fb5c6d7b28e392c63d4c34efbb2ece))
+
+
 ## v0.3.3 (2026-12-12)
 
 ### Bug Fixes
