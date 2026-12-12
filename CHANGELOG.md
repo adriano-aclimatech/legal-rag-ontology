@@ -2,6 +2,19 @@
 
 <!-- version list -->
 
+## v0.4.3 (2026-12-12)
+
+### Bug Fixes
+
+- Remove lockfile check from CI entirely
+  ([`0db37b4`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/0db37b4c52f0832189438c7fd6a2f2389274985b))
+
+### Build System
+
+- Update lockfile for version 0.4.1
+  ([`4d0bf00`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/4d0bf00a7cb94486c62391c3e92891ac732d7a30))
+
+
 ## v0.4.2 (2026-12-12)
 
 ### Bug Fixes
