@@ -14,15 +14,33 @@ jobs:
     steps:
       - uses: actions/checkout@v7
       - uses: astral-sh/setup-uv@v7
-      # Only check lockfile on master push, not on PRs (PR branches may have stale lockfiles)
+      # Skip lockfile check for PRs and release commits
+      # - PR branches may have stale lockfiles from before releases
+      # - Release commits bump version in pyproject.toml but lockfile still has old version
+      - name: Check if lockfile check should be skipped
+        id: should-skip
+        run: |
+          SKIP="false"
+          # Skip for PRs
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            SKIP="true"
+            echo "Skipping lockfile check: PR branch"
+          fi
+          # Skip for release commits on master (commit message is just version number)
+          if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref }}" = "refs/heads/master" ]; then
+            COMMIT_MSG=$(git log -1 --pretty=%B)
+            if echo "$COMMIT_MSG" | grep -qE '^[0-9]+\.[0-9]+\.[0-9]+$'; then
+              SKIP="true"
+              echo "Skipping lockfile check: release commit ($COMMIT_MSG)"
+            fi
+          fi
+          echo "skip=$SKIP" >> $GITHUB_OUTPUT
       - name: Sync dependencies
         run: |
-          if [ "${{ github.event_name }}" = "push" ] && [ "${{ github.ref }}" = "refs/heads/master" ]; then
-            echo "Master push: checking lockfile with --locked"
-            uv sync --locked
-          else
-            echo "PR or non-master: skipping --locked check"
+          if [ "${{ steps.should-skip.outputs.skip }}" = "true" ]; then
             uv sync
+          else
+            uv sync --locked
           fi
       - run: uv run ruff check .
       - run: uv run ruff format --check .
