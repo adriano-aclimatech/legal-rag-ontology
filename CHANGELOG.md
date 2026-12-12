@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v0.6.0 (2026-12-12)
+
+### Features
+
+- Entity serializer for embedding (task 2.2)
+  ([`58e39fc`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/58e39fc45c2b2dafa6a941d6ae6e0f0937584a20))
+
+
 ## v0.5.0 (2026-12-12)
 
 ### Features
