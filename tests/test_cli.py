@@ -1,0 +1,135 @@
+"""Tests for the ingestion CLI."""
+
+from pathlib import Path
+from unittest.mock import MagicMock, patch
+
+import pytest
+
+from legal_rag.cli import main, run_ingest
+
+
+@pytest.fixture
+def sample_ontology(tmp_path: Path) -> Path:
+    """Create a sample ontology file for testing."""
+    ontology = tmp_path / "test.ttl"
+    ontology.write_text(
+        """@prefix : <http://example.org/onto#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://example.org/onto> a owl:Ontology .
+
+:Person a owl:Class ;
+    rdfs:label "Person" .
+
+:Organization a owl:Class ;
+    rdfs:label "Organization" .
+""",
+        encoding="utf-8",
+    )
+    return ontology
+
+
+def test_main_no_command(capsys: pytest.CaptureFixture[str]) -> None:
+    """Test that main prints help when no command is given."""
+    with patch("sys.argv", ["legal_rag"]):
+        result = main()
+    assert result == 1
+    captured = capsys.readouterr()
+    assert "usage:" in captured.out.lower()
+
+
+def test_main_ingest_command(sample_ontology: Path) -> None:
+    """Test that main can parse ingest command."""
+    with (
+        patch("sys.argv", ["legal_rag", "ingest", "--file", str(sample_ontology), "--dry-run"]),
+        patch("legal_rag.cli.validate_ontology") as mock_validate,
+        patch("legal_rag.cli.parse_ontology") as mock_parse,
+    ):
+        mock_validate.return_value = MagicMock(
+            is_consistent=True, unsatisfiable_classes=[], class_count=2, error=None
+        )
+        mock_parse.return_value = ([], [])
+
+        result = main()
+
+    assert result == 0
+
+
+def test_run_ingest_dry_run(sample_ontology: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    """Test that dry run prints counts without writing."""
+    with (
+        patch("legal_rag.cli.validate_ontology") as mock_validate,
+        patch("legal_rag.cli.parse_ontology") as mock_parse,
+    ):
+        mock_validate.return_value = MagicMock(
+            is_consistent=True, unsatisfiable_classes=[], class_count=2, error=None
+        )
+        mock_parse.return_value = ([], [])
+
+        result = run_ingest(sample_ontology, dry_run=True, force=False)
+
+    assert result == 0
+    captured = capsys.readouterr()
+    assert "DRY RUN" in captured.out
+
+
+def test_run_ingest_validation_failure(
+    sample_ontology: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Test that validation failure returns error."""
+    with patch("legal_rag.cli.validate_ontology") as mock_validate:
+        mock_validate.return_value = MagicMock(
+            is_consistent=False, unsatisfiable_classes=[], class_count=0, error="Inconsistent"
+        )
+
+        result = run_ingest(sample_ontology, dry_run=True, force=False)
+
+    assert result == 1
+    captured = capsys.readouterr()
+    assert "ERROR" in captured.out
+
+
+def test_run_ingest_parse_failure(
+    sample_ontology: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Test that parse failure returns error."""
+    with (
+        patch("legal_rag.cli.validate_ontology") as mock_validate,
+        patch("legal_rag.cli.parse_ontology") as mock_parse,
+    ):
+        mock_validate.return_value = MagicMock(
+            is_consistent=True, unsatisfiable_classes=[], class_count=2, error=None
+        )
+        mock_parse.side_effect = ValueError("Parse error")
+
+        result = run_ingest(sample_ontology, dry_run=True, force=False)
+
+    assert result == 1
+    captured = capsys.readouterr()
+    assert "ERROR" in captured.out
+
+
+def test_run_ingest_with_unsatisfiable_classes(
+    sample_ontology: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """Test that unsatisfiable classes are reported as warnings."""
+    with (
+        patch("legal_rag.cli.validate_ontology") as mock_validate,
+        patch("legal_rag.cli.parse_ontology") as mock_parse,
+    ):
+        mock_validate.return_value = MagicMock(
+            is_consistent=True,
+            unsatisfiable_classes=["http://example.org/BadClass"],
+            class_count=2,
+            error=None,
+        )
+        mock_parse.return_value = ([], [])
+
+        result = run_ingest(sample_ontology, dry_run=True, force=False)
+
+    assert result == 0
+    captured = capsys.readouterr()
+    assert "WARNING" in captured.out
+    assert "unsatisfiable" in captured.out.lower()

@@ -13,16 +13,32 @@ from rdflib.namespace import SKOS
 
 FIXTURES = Path(__file__).resolve().parents[2] / "tests" / "fixtures" / "ontology"
 
-BASE = {"sub_class_of", "equivalent_class", "type", "assertion",
-        "sub_property_of", "inverse_of", "domain", "range"}
+BASE = {
+    "sub_class_of",
+    "equivalent_class",
+    "type",
+    "assertion",
+    "sub_property_of",
+    "inverse_of",
+    "domain",
+    "range",
+}
 STRATEGIES = {
     "A taxonomy and property axioms only": BASE,
     "B + restrictions with a named filler": BASE | {"some", "all", "has_value"},
-    "C + members of union/intersection fillers": BASE | {"some", "all", "has_value",
-                                                         "some_member", "all_member"},
-    "D + inverse-property restrictions and qualified cardinality": BASE | {
-        "some", "all", "has_value", "some_member", "all_member",
-        "inverse_some", "inverse_all", "qualified_cardinality"},
+    "C + members of union/intersection fillers": BASE
+    | {"some", "all", "has_value", "some_member", "all_member"},
+    "D + inverse-property restrictions and qualified cardinality": BASE
+    | {
+        "some",
+        "all",
+        "has_value",
+        "some_member",
+        "all_member",
+        "inverse_some",
+        "inverse_all",
+        "qualified_cardinality",
+    },
 }
 CARDINALITY = (OWL.cardinality, OWL.minCardinality, OWL.maxCardinality)
 QUALIFIED = (OWL.qualifiedCardinality, OWL.minQualifiedCardinality, OWL.maxQualifiedCardinality)
@@ -44,9 +60,14 @@ def extract(g):
     """Return (edges, notes). An edge is (source, predicate, kind, target, extra)."""
     edges, notes = [], collections.Counter()
     obj_props = set(g.subjects(RDF.type, OWL.ObjectProperty))
-    for pred, kind in ((RDFS.subClassOf, "sub_class_of"), (OWL.equivalentClass, "equivalent_class"),
-                       (RDFS.subPropertyOf, "sub_property_of"), (OWL.inverseOf, "inverse_of"),
-                       (RDFS.domain, "domain"), (RDFS.range, "range")):
+    for pred, kind in (
+        (RDFS.subClassOf, "sub_class_of"),
+        (OWL.equivalentClass, "equivalent_class"),
+        (RDFS.subPropertyOf, "sub_property_of"),
+        (OWL.inverseOf, "inverse_of"),
+        (RDFS.domain, "domain"),
+        (RDFS.range, "range"),
+    ):
         for s, o in g.subject_objects(pred):
             if isinstance(s, URIRef) and isinstance(o, URIRef):
                 edges.append((s, pred, kind, o, None))
@@ -54,8 +75,10 @@ def extract(g):
                 notes["equivalentClass to an anonymous expression"] += 1
                 if (o, OWL.intersectionOf, None) in g:
                     # C == (A and B) implies C subClassOf A and C subClassOf B.
-                    edges += [(s, RDFS.subClassOf, "sub_class_of", m, "from equivalent intersection")
-                              for m in named_members(g, o)]
+                    edges += [
+                        (s, RDFS.subClassOf, "sub_class_of", m, "from equivalent intersection")
+                        for m in named_members(g, o)
+                    ]
                 else:
                     notes["equivalentClass to a union or other expression (no sound edge)"] += 1
     for s, o in g.subject_objects(RDFS.subClassOf):
@@ -93,8 +116,10 @@ def extract(g):
         for q in QUALIFIED:
             n = g.value(r, q)
             if n is not None and isinstance(on_class, URIRef):
-                edges += [(c, on_prop, "qualified_cardinality", on_class, f"{local(q)}={n}")
-                          for c in carriers]
+                edges += [
+                    (c, on_prop, "qualified_cardinality", on_class, f"{local(q)}={n}")
+                    for c in carriers
+                ]
         for q in CARDINALITY:
             if g.value(r, q) is not None:
                 notes["unqualified cardinality (a constraint on the class, not an edge)"] += 1
@@ -103,7 +128,8 @@ def extract(g):
 
 def entity_report(g):
     entities = {s for s in g.subjects(RDF.type, None) if isinstance(s, URIRef)} - set(
-        g.subjects(RDF.type, OWL.Ontology))
+        g.subjects(RDF.type, OWL.Ontology)
+    )
     labels = {e: list(g.objects(e, RDFS.label)) for e in entities}
     by_text = collections.defaultdict(set)
     for e, ls in labels.items():
@@ -112,19 +138,27 @@ def entity_report(g):
     return {
         "entities": len(entities),
         "without rdfs:label": sum(1 for ls in labels.values() if not ls),
-        "with labels in >1 language": sum(1 for ls in labels.values()
-                                          if len({lb.language for lb in ls}) > 1),
-        "labels without language tag": sum(1 for ls in labels.values()
-                                           for lb in ls if lb.language is None),
+        "with labels in >1 language": sum(
+            1 for ls in labels.values() if len({lb.language for lb in ls}) > 1
+        ),
+        "labels without language tag": sum(
+            1 for ls in labels.values() for lb in ls if lb.language is None
+        ),
         "with comment / skos:definition / custom text": sum(
-            1 for e in entities
-            if any(isinstance(o, Literal) and o.datatype is None
-                   for p, o in g.predicate_objects(e)
-                   if p not in (RDFS.label, SKOS.prefLabel, SKOS.altLabel))),
+            1
+            for e in entities
+            if any(
+                isinstance(o, Literal) and o.datatype is None
+                for p, o in g.predicate_objects(e)
+                if p not in (RDFS.label, SKOS.prefLabel, SKOS.altLabel)
+            )
+        ),
         "deprecated": sum(1 for e in entities if (e, OWL.deprecated, None) in g),
         "punned (class and individual)": sum(
-            1 for e in entities
-            if (e, RDF.type, OWL.Class) in g and (e, RDF.type, OWL.NamedIndividual) in g),
+            1
+            for e in entities
+            if (e, RDF.type, OWL.Class) in g and (e, RDF.type, OWL.NamedIndividual) in g
+        ),
         "label texts shared by >1 entity": sum(1 for v in by_text.values() if len(v) > 1),
         "owl:imports": len(list(g.objects(None, OWL.imports))),
     }
@@ -143,8 +177,12 @@ def redundant_sub_class_edges(g):
                 ancestors(p, seen)
         return seen
 
-    return sum(1 for s, ps in parents.items() for o in ps
-               if any(o in ancestors(x, set()) for x in ps - {o}))
+    return sum(
+        1
+        for s, ps in parents.items()
+        for o in ps
+        if any(o in ancestors(x, set()) for x in ps - {o})
+    )
 
 
 def main():
@@ -169,7 +207,10 @@ def main():
             print(f"  subClassOf edges implied by another path: {red}")
         for s, p, kind, o, extra in edges:
             if kind not in BASE or extra:
-                print(f"    {kind}: {local(s)} -{local(p)}-> {local(o)}" + (f" [{extra}]" if extra else ""))
+                print(
+                    f"    {kind}: {local(s)} -{local(p)}-> {local(o)}"
+                    + (f" [{extra}]" if extra else "")
+                )
     print("\n## all fixtures, edge kinds:", dict(sorted(totals.items())))
 
 
