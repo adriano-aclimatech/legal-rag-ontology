@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v0.13.0 (2026-12-12)
+
+### Features
+
+- Hybrid retriever with dense+sparse search (task 3.1)
+  ([`384b694`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/384b694ecfb9221feb04dcf2414ed83197657e4f))
+
+
 ## v0.12.0 (2026-12-12)
 
 ### Documentation
