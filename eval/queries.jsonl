@@ -1,0 +1,10 @@
+{"query": "What is the definition of Person in the ontology?", "expected_uris": ["http://example.org/Person"], "expected_relations": []}
+{"query": "What are the parent classes of Organization?", "expected_uris": ["http://example.org/Organization"], "expected_relations": [{"source": "http://example.org/Organization", "predicate": "http://www.w3.org/2000/01/rdf-schema#subClassOf", "target": "http://example.org/Agent"}]}
+{"query": "Which entities have the label 'Contract' in Portuguese?", "expected_uris": ["http://example.org/Contract"], "expected_relations": []}
+{"query": "What properties does Document have?", "expected_uris": ["http://example.org/Document"], "expected_relations": [{"source": "http://example.org/Document", "predicate": "http://example.org/hasTitle", "target": "http://example.org/Title"}]}
+{"query": "Find all deprecated entities in the ontology", "expected_uris": ["http://example.org/OldClass"], "expected_relations": []}
+{"query": "What is the relationship between Person and Name?", "expected_uris": ["http://example.org/Person", "http://example.org/Name"], "expected_relations": [{"source": "http://example.org/Person", "predicate": "http://example.org/hasName", "target": "http://example.org/Name"}]}
+{"query": "Which classes are subclasses of LegalEntity?", "expected_uris": ["http://example.org/Person", "http://example.org/Organization"], "expected_relations": []}
+{"query": "What are the cardinality constraints on Person?", "expected_uris": ["http://example.org/Person"], "expected_relations": []}
+{"query": "Find entities with multiple labels in different languages", "expected_uris": ["http://example.org/Person"], "expected_relations": []}
+{"query": "What is the definition of hasJurisdiction property?", "expected_uris": ["http://example.org/hasJurisdiction"], "expected_relations": []}
