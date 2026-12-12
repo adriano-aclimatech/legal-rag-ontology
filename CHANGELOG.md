@@ -2,6 +2,22 @@
 
 <!-- version list -->
 
+## v0.12.0 (2026-12-12)
+
+### Documentation
+
+- Layer 3 decision - Lean not needed (task 6.3)
+  ([`a318407`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/a318407a1629afd1431d880c9ef2a4f43edc122d))
+
+- Reranker decision ADR (task 3.3, OD-4)
+  ([`43fe103`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/43fe1030d155087f10314daf2d612c39941420ba))
+
+### Features
+
+- Draft evaluation set with 10 example queries (task 3.0)
+  ([`cfbf147`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/cfbf1477e6037f29fc215b3ca1163374778f19f6))
+
+
 ## v0.11.0 (2026-12-12)
 
 ### Documentation
