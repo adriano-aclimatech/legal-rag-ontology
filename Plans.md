@@ -52,7 +52,7 @@ Purpose: Remove technical uncertainty before building. Each spike produces a rep
 | 1.2-spike | `[spike]` `[lane:gate]` `[tdd:skip:spike]` Parser capability survey: with rdflib, build small hand-written fixtures for every construct listed in spec §3 and compare strategies for turning restrictions and blank nodes into edges | Report (no real ontology content): (a) fixture list, one per construct; (b) table of flattening strategies with what each keeps or loses per construct; (c) how inverse-property restrictions, unions and intersections are handled; (d) whether to ingest asserted content only (OD-2); (e) draft `domain/entities.py` and payload (spec §6) | 1.0 | cc:DONE (#31) |
 | 1.3-spike | `[spike]` `[lane:gate]` `[tdd:skip:spike]` PT-BR embeddings: compare multilingual-e5-large, maritalk-embedding and text-embedding-3-large on about 50 term pairs supplied by the owner (correct vs. incorrect), kept out of git | Report (no term lists): similarity on correct vs. incorrect pairs, latency, cost, whether data leaves the machine; recommendation (OD-1) | 1.2-spike | cc:DONE (#64) |
 | 1.4-spike | `[spike]` `[lane:gate]` `[tdd:skip:spike]` Infrastructure: validate `compose.yml` under Podman (the user starts it), import the ontology into Neo4j (n10s and generated Cypher), create the Qdrant dense + sparse collection, 2-hop traversal | Report: (a) n10s vs. generated Cypher, what each preserves, in particular restrictions (OD-3); (b) 2-hop Cypher returns the expected result; (c) Qdrant hybrid search works; (d) `compose.yml` adjusted (pinned versions, credentials from env) | 1.2-spike | cc:TODO |
-| 1.5 | `[lane:gate]` `[tdd:skip:decision]` Close OD-1, OD-2, OD-3 from the spike reports and record them as ADRs through nabu `record-decision` | `docs/decisions/` has one ADR per decision, each citing its spike report; spec.md §4, §6 and §9 updated; `node docs/_nabu/scripts/check.mjs` passes | 1.2, 1.3, 1.4 | cc:TODO |
+| 1.5 | `[lane:gate]` `[tdd:skip:decision]` Close OD-1, OD-2, OD-3 from the spike reports and record them as ADRs through nabu `record-decision` | `docs/decisions/` has one ADR per decision, each citing its spike report; spec.md §4, §6 and §9 updated; `node docs/_nabu/scripts/check.mjs` passes | 1.2, 1.3, 1.4 | cc:DONE (#87) |
 | 1.6-spike | `[spike]` `[lane:gate]` `[tdd:skip:spike]` Formal verification feasibility: can Lean 4 or Z3 validate downstream reasoning (LLM premises, queries) against an OWL ontology's type system? Survey LegalLean, L4M, and similar frameworks. Test translating a small OWL fixture to Lean dependent types and Z3 constraints. | Report: (a) what exists (LegalLean, L4M, Yale prototype, ARc); (b) OWL → Lean/Z3 translation feasibility; (c) what can be validated (type correctness, logical validity, completeness); (d) what cannot (semantic correctness, domain-specific rules); (e) recommendation: build, defer, or drop | 1.2-spike | cc:TODO |
 
 ---
@@ -127,14 +127,9 @@ Purpose: Layered validation architecture for downstream reasoning. Each layer is
 
 | ID | Decision | Closes in |
 |----|----------|-----------|
-| OD-1 | PT-BR embedding model | Task 1.5 |
-| OD-2 | Inferred vs. asserted triples | Task 1.5 |
-| OD-3 | Neo4j import: n10s vs. generated Cypher | Task 1.5 |
 | OD-4 | Is a reranker needed? | Task 3.3 |
-| OD-6 | Deprecated entities and shared labels | Task 1.5 |
-| OD-7 | Formal verification: modular layered architecture. Layer 1 (SHACL) done. Layer 2 (Z3) build now. Layer 3 (Lean) add when needed. Architecture supports migration. | Task 6.0 |
 
-Closed: Neo4j from phase 1 (spec D3); OD-5 (the ontology file is not tracked, path via env).
+Closed: Neo4j from phase 1 (spec D3); OD-5 (the ontology file is not tracked, path via env); OD-1 (PT-BR embedding model, ADR 0003); OD-2 (inferred vs. asserted, ADR 0004); OD-3 (Neo4j import approach, ADR 0005); OD-6 (deprecated entities and shared labels, ADR 0006); OD-7 (formal verification architecture, ADR 0002).
 
 ---
 
