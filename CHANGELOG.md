@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v0.5.0 (2026-12-12)
+
+### Features
+
+- OWL parser with strategy D edge extraction (task 2.1)
+  ([`4d719d6`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/4d719d651d251a38d199151a963936b97a945867))
+
+
 ## v0.4.6 (2026-12-12)
 
 ### Bug Fixes
