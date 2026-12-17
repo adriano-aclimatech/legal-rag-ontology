@@ -2,6 +2,19 @@
 
 <!-- version list -->
 
+## v0.17.0 (2026-12-17)
+
+### Documentation
+
+- Comparison report template for retrieval approaches (task 4.2)
+  ([`edf108c`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/edf108c98cd2494f8a1bfa25aca203b00ad2b62c))
+
+### Features
+
+- Z3 integration with query pipeline (task 6.2)
+  ([`0b138c8`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/0b138c8499524b406696354494a4f0958038a259))
+
+
 ## v0.16.0 (2026-12-17)
 
 ### Features
