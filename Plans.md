@@ -92,7 +92,7 @@ Purpose: Given a query, return structured context (spec §6, query output). No g
 | Task | Content | DoD | Depends | Status |
 |---|---|---|---|---|
 | 4.1 | `[lane:gate]` `[tdd:required]` Evaluation runner: `python -m legal_rag eval` computes entity recall@k and relation coverage over `eval/queries.jsonl` | `pytest tests/test_evaluation.py` PASSES; writes `eval/results.json` | 3.4 | cc:TODO |
-| 4.2 | `[lane:gate]` `[tdd:skip:eval]` Comparison: Qdrant only vs. + graph (and + reranker, if present). Justifies the cost of Neo4j. | `eval/comparison_report.md` with tables; acceptable quality thresholds proposed from the real numbers and approved by the user | 4.1 | cc:TODO |
+| 4.2 | `[lane:gate]` `[tdd:skip:eval]` Comparison: Qdrant only vs. + graph (and + reranker, if present). Justifies the cost of Neo4j. | `eval/comparison_report.md` with tables; acceptable quality thresholds proposed from the real numbers and approved by the user | 4.1 | cc:DONE (#97) |
 
 ---
 
