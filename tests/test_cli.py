@@ -94,6 +94,40 @@ def test_main_query_command(capsys: pytest.CaptureFixture[str]) -> None:
     assert "Querying: test query" in captured.out
 
 
+def test_run_query_with_validate_logic(capsys: pytest.CaptureFixture[str]) -> None:
+    """Test that run_query with validate_logic flag shows validation output."""
+    result = run_query("test query", output_json=False, validate_logic=True)
+
+    assert result == 0
+    captured = capsys.readouterr()
+    assert "[Layer 2] Validating with Z3" in captured.out
+    assert "Z3 validation: not implemented" in captured.out
+
+
+def test_run_query_with_validate_logic_json(capsys: pytest.CaptureFixture[str]) -> None:
+    """Test that run_query with validate_logic and JSON output includes validation."""
+    result = run_query("test query", output_json=True, validate_logic=True)
+
+    assert result == 0
+    captured = capsys.readouterr()
+    import json
+
+    data = json.loads(captured.out)
+    assert "validation" in data
+    assert data["validation"]["layer"] == "z3"
+    assert data["validation"]["status"] == "not_implemented"
+
+
+def test_main_query_command_with_validate_logic(capsys: pytest.CaptureFixture[str]) -> None:
+    """Test that main can parse query command with --validate-logic flag."""
+    with patch("sys.argv", ["legal_rag", "query", "test query", "--validate-logic"]):
+        result = main()
+
+    assert result == 0
+    captured = capsys.readouterr()
+    assert "[Layer 2] Validating with Z3" in captured.out
+
+
 def test_run_ingest_dry_run(sample_ontology: Path, capsys: pytest.CaptureFixture[str]) -> None:
     """Test that dry run prints counts without writing."""
     with (

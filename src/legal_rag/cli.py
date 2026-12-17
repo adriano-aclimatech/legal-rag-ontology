@@ -9,6 +9,7 @@ import argparse
 import json
 import sys
 from pathlib import Path
+from typing import Any
 
 from legal_rag.config import Settings
 from legal_rag.infrastructure.neo4j_adapter import Neo4jAdapter
@@ -33,13 +34,18 @@ def main() -> int:
     query_parser = subparsers.add_parser("query", help="Query the ontology")
     query_parser.add_argument("query", type=str, help="Query string")
     query_parser.add_argument("--json", action="store_true", help="Output as JSON")
+    query_parser.add_argument(
+        "--validate-logic",
+        action="store_true",
+        help="Validate query results with Z3 (Layer 2 formal verification)",
+    )
 
     args = parser.parse_args()
 
     if args.command == "ingest":
         return run_ingest(args.file, args.dry_run, args.force)
     elif args.command == "query":
-        return run_query(args.query, args.json)
+        return run_query(args.query, args.json, args.validate_logic)
     else:
         parser.print_help()
         return 1
@@ -129,12 +135,13 @@ def run_ingest(ontology_file: Path, dry_run: bool, force: bool) -> int:
     return 0
 
 
-def run_query(query: str, output_json: bool) -> int:
+def run_query(query: str, output_json: bool, validate_logic: bool = False) -> int:
     """Run a query against the ontology.
 
     Args:
         query: Query string.
         output_json: If True, output as JSON.
+        validate_logic: If True, validate results with Z3.
 
     Returns:
         Exit code (0 for success, 1 for failure).
@@ -144,11 +151,25 @@ def run_query(query: str, output_json: bool) -> int:
 
     # TODO: Implement actual query logic
     # For now, return a placeholder context
-    context = {
+    context: dict[str, Any] = {
         "query": query,
         "entities": [],
         "relations": [],
     }
+
+    # Z3 validation (Layer 2)
+    if validate_logic:
+        if not output_json:
+            print("\n[Layer 2] Validating with Z3...")
+        # TODO: Implement actual Z3 validation
+        # For now, just add a placeholder validation result
+        context["validation"] = {
+            "layer": "z3",
+            "status": "not_implemented",
+            "message": "Z3 validation not yet integrated with query pipeline",
+        }
+        if not output_json:
+            print("✓ Z3 validation: not implemented (placeholder)")
 
     if output_json:
         print(json.dumps(context, indent=2))
