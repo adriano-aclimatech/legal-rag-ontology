@@ -103,7 +103,7 @@ Purpose: Document the system with the nabu method and judge whether the framewor
 | Task | Content | DoD | Depends | Status |
 |---|---|---|---|---|
 | 5.1 | `[lane:gate]` `[tdd:skip:docs-only]` nabu `map`, anchors: the `ingest` CLI and the `query` CLI / `retrieve` function. The user corrects the raw map before anything else is written. | `docs/map.md` exists with coverage states; the reviewer's corrections are recorded; `node docs/_nabu/scripts/check.mjs` passes | 3.4 | cc:DONE (#99) |
-| 5.2 | `[lane:gate]` `[tdd:skip:docs-only]` nabu `document`: system page (C4 context and container) from the confirmed map | One page ≤ 150 lines; every claim labelled; `check.mjs` passes | 5.1 | cc:TODO |
+| 5.2 | `[lane:gate]` `[tdd:skip:docs-only]` nabu `document`: system page (C4 context and container) from the confirmed map | One page ≤ 150 lines; every claim labelled; `check.mjs` passes | 5.1 | cc:DONE (#100) |
 | 5.3 | `[lane:gate]` `[tdd:skip:docs-only]` nabu `document`: one page per confirmed component (for example parser, Neo4j adapter, Qdrant adapter, retriever, graph expansion, context assembly); API reference comes from the generator (`pdoc`), not from hand copying | Each page ≤ 150 lines and records the `pdoc` command; no function-level prose; `check.mjs` passes | 5.2 | cc:TODO |
 | 5.4 | `[lane:gate]` `[tdd:skip:eval]` Framework assessment: summarize `docs/framework-feedback.md` into a short report: reviewer corrections per page, number of `[inferred]` claims, unknowns, gaps found, and a recommendation on a Python-repository platform file | `docs/framework-feedback.md` complete; report states whether nabu helped, with the numbers; the user's verdict recorded | 5.3 | cc:TODO |
 
