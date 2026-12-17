@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v0.16.0 (2026-12-17)
+
+### Features
+
+- Evaluation runner with recall@k and relation coverage (task 4.1)
+  ([`6dbc637`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/6dbc63793c7033e167ffced399ef925597db3f2e))
+
+
 ## v0.15.0 (2026-12-12)
 
 ### Features
