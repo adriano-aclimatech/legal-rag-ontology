@@ -2,6 +2,28 @@
 
 <!-- version list -->
 
+## v0.18.0 (2026-12-18)
+
+### Documentation
+
+- Framework assessment report (task 5.4)
+  ([`a38ff16`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/a38ff168578bf74a4af75c6387cd1d18c4cd1f94))
+
+- Nabu component pages for key components (task 5.3)
+  ([`4b1356a`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/4b1356a3c96e62b7b22fde4493c344e12f1a7723))
+
+- Nabu map with anchors and component coverage (task 5.1)
+  ([`9ba6c06`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/9ba6c06f1f6af4e3759d1b969b38de8a372c8048))
+
+- Nabu system page with C4 diagrams (task 5.2)
+  ([`dbc789b`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/dbc789b282389367060e2a7471b05adee6941bab))
+
+### Features
+
+- Embedding generation and query pipeline integration (issue #103, #104)
+  ([`775663f`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/775663f19b5c5bdc47f5c8de4235173d0dd4291c))
+
+
 ## v0.17.0 (2026-12-17)
 
 ### Documentation
