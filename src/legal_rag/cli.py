@@ -9,7 +9,6 @@ import argparse
 import json
 import sys
 from pathlib import Path
-from typing import Any
 
 from legal_rag.config import Settings
 from legal_rag.infrastructure.neo4j_adapter import Neo4jAdapter
@@ -126,10 +125,32 @@ def run_ingest(ontology_file: Path, dry_run: bool, force: bool) -> int:
 
     # Step 5: Upsert to Qdrant
     print("\n[5/5] Upserting to Qdrant...")
-    print("NOTE: Embedding generation not yet implemented. Skipping Qdrant upsert.")
-    # TODO: Implement embedding generation and Qdrant upsert
-    # For now, just serialize entities
-    print(f"✓ Serialized {len(entities)} entities for embedding")
+    try:
+        from legal_rag.infrastructure.embedding_generator import EmbeddingGenerator
+        from legal_rag.infrastructure.qdrant_adapter import QdrantAdapter
+
+        settings = Settings.from_env(os.environ)
+        qdrant_adapter = QdrantAdapter.from_config(url=settings.qdrant_url)
+        embedding_generator = EmbeddingGenerator()
+
+        # Generate embeddings for all entities
+        entities_with_vectors = []
+        for entity in entities:
+            dense_vector = embedding_generator.generate_dense(entity)
+            sparse_vector = embedding_generator.generate_sparse(entity)
+            # Get relations for this entity
+            entity_relations = [e for e in edges if e.source == entity.uri]
+            entities_with_vectors.append(
+                (entity, dense_vector, sparse_vector, entity_relations, "v1.0")
+            )
+
+        # Upsert to Qdrant
+        updated_count = qdrant_adapter.upsert_entities(entities_with_vectors)
+        qdrant_adapter.close()
+        print(f"✓ Upserted {updated_count} entities with embeddings to Qdrant")
+    except Exception as e:
+        print(f"ERROR: Qdrant upsert failed: {e}")
+        return 1
 
     print("\n✓ Ingestion complete!")
     return 0
@@ -149,36 +170,76 @@ def run_query(query: str, output_json: bool, validate_logic: bool = False) -> in
     if not output_json:
         print(f"Querying: {query}")
 
-    # TODO: Implement actual query logic
-    # For now, return a placeholder context
-    context: dict[str, Any] = {
-        "query": query,
-        "entities": [],
-        "relations": [],
-    }
+    try:
+        import os
 
-    # Z3 validation (Layer 2)
-    if validate_logic:
-        if not output_json:
-            print("\n[Layer 2] Validating with Z3...")
-        # TODO: Implement actual Z3 validation
-        # For now, just add a placeholder validation result
-        context["validation"] = {
-            "layer": "z3",
-            "status": "not_implemented",
-            "message": "Z3 validation not yet integrated with query pipeline",
-        }
-        if not output_json:
-            print("✓ Z3 validation: not implemented (placeholder)")
+        from legal_rag.infrastructure.context_assembly import assemble_context
+        from legal_rag.infrastructure.embedding_generator import EmbeddingGenerator
+        from legal_rag.infrastructure.graph_expander import Neo4jGraphExpander
+        from legal_rag.infrastructure.hybrid_retriever import HybridRetriever
+        from legal_rag.infrastructure.neo4j_adapter import Neo4jAdapter
+        from legal_rag.infrastructure.qdrant_adapter import QdrantAdapter
 
-    if output_json:
-        print(json.dumps(context, indent=2))
-    else:
-        print(f"\nQuery: {context['query']}")
-        print(f"Entities: {len(context['entities'])}")
-        print(f"Relations: {len(context['relations'])}")
+        settings = Settings.from_env(os.environ)
 
-    return 0
+        # Initialize components
+        embedding_generator = EmbeddingGenerator()
+        qdrant_adapter = QdrantAdapter.from_config(url=settings.qdrant_url)
+        neo4j_adapter = Neo4jAdapter.from_config(
+            uri=settings.neo4j_uri,
+            user=settings.neo4j_user,
+            password=settings.neo4j_password,
+        )
+        retriever = HybridRetriever(qdrant_adapter.client, qdrant_adapter.collection_name)
+        expander = Neo4jGraphExpander(neo4j_adapter.driver)
+
+        # Generate query embeddings
+        # For now, use a simple approach: embed the query text directly
+        # In a real implementation, we'd need a query embedding model
+        query_dense = embedding_generator._hash_to_vector(query, 768)
+        query_sparse = embedding_generator._text_to_sparse(query)
+
+        # Assemble context (this calls retriever and expander internally)
+        context = assemble_context(
+            query=query,
+            retriever=retriever,
+            expander=expander,
+            query_dense=query_dense,
+            query_sparse=query_sparse,
+            top_k=10,
+            max_hops=2,
+            source_version="v1.0",
+        )
+
+        # Z3 validation (Layer 2)
+        if validate_logic:
+            if not output_json:
+                print("\n[Layer 2] Validating with Z3...")
+            # TODO: Implement actual Z3 validation
+            # For now, just add a placeholder validation result
+            context["validation"] = {
+                "layer": "z3",
+                "status": "not_implemented",
+                "message": "Z3 validation not yet integrated with query pipeline",
+            }
+            if not output_json:
+                print("✓ Z3 validation: not implemented (placeholder)")
+
+        # Clean up
+        qdrant_adapter.close()
+        neo4j_adapter.close()
+
+        if output_json:
+            print(json.dumps(context, indent=2))
+        else:
+            print(f"\nQuery: {context['query']}")
+            print(f"Entities: {len(context['entities'])}")
+            print(f"Relations: {len(context['relations'])}")
+
+        return 0
+    except Exception as e:
+        print(f"ERROR: Query failed: {e}")
+        return 1
 
 
 if __name__ == "__main__":

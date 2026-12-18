@@ -59,7 +59,26 @@ def test_main_ingest_command(sample_ontology: Path) -> None:
 
 def test_run_query_basic(capsys: pytest.CaptureFixture[str]) -> None:
     """Test that run_query outputs basic information."""
-    result = run_query("test query", output_json=False)
+    with patch("legal_rag.cli.Settings") as mock_settings:
+        mock_settings.from_env.return_value = MagicMock(
+            neo4j_uri="bolt://localhost:7687",
+            neo4j_user="neo4j",
+            neo4j_password="test",
+            qdrant_url="http://localhost:6333",
+        )
+        with patch("legal_rag.infrastructure.qdrant_adapter.QdrantAdapter"):
+            with patch("legal_rag.infrastructure.neo4j_adapter.Neo4jAdapter"):
+                with patch("legal_rag.infrastructure.hybrid_retriever.HybridRetriever"):
+                    with patch("legal_rag.infrastructure.graph_expander.Neo4jGraphExpander"):
+                        with patch(
+                            "legal_rag.infrastructure.context_assembly.assemble_context"
+                        ) as mock_assemble:
+                            mock_assemble.return_value = {
+                                "query": "test query",
+                                "entities": [],
+                                "relations": [],
+                            }
+                            result = run_query("test query", output_json=False)
 
     assert result == 0
     captured = capsys.readouterr()
@@ -71,7 +90,26 @@ def test_run_query_basic(capsys: pytest.CaptureFixture[str]) -> None:
 
 def test_run_query_json_output(capsys: pytest.CaptureFixture[str]) -> None:
     """Test that run_query outputs JSON when requested."""
-    result = run_query("test query", output_json=True)
+    with patch("legal_rag.cli.Settings") as mock_settings:
+        mock_settings.from_env.return_value = MagicMock(
+            neo4j_uri="bolt://localhost:7687",
+            neo4j_user="neo4j",
+            neo4j_password="test",
+            qdrant_url="http://localhost:6333",
+        )
+        with patch("legal_rag.infrastructure.qdrant_adapter.QdrantAdapter"):
+            with patch("legal_rag.infrastructure.neo4j_adapter.Neo4jAdapter"):
+                with patch("legal_rag.infrastructure.hybrid_retriever.HybridRetriever"):
+                    with patch("legal_rag.infrastructure.graph_expander.Neo4jGraphExpander"):
+                        with patch(
+                            "legal_rag.infrastructure.context_assembly.assemble_context"
+                        ) as mock_assemble:
+                            mock_assemble.return_value = {
+                                "query": "test query",
+                                "entities": [],
+                                "relations": [],
+                            }
+                            result = run_query("test query", output_json=True)
 
     assert result == 0
     captured = capsys.readouterr()
@@ -87,7 +125,26 @@ def test_run_query_json_output(capsys: pytest.CaptureFixture[str]) -> None:
 def test_main_query_command(capsys: pytest.CaptureFixture[str]) -> None:
     """Test that main can parse query command."""
     with patch("sys.argv", ["legal_rag", "query", "test query"]):
-        result = main()
+        with patch("legal_rag.cli.Settings") as mock_settings:
+            mock_settings.from_env.return_value = MagicMock(
+                neo4j_uri="bolt://localhost:7687",
+                neo4j_user="neo4j",
+                neo4j_password="test",
+                qdrant_url="http://localhost:6333",
+            )
+            with patch("legal_rag.infrastructure.qdrant_adapter.QdrantAdapter"):
+                with patch("legal_rag.infrastructure.neo4j_adapter.Neo4jAdapter"):
+                    with patch("legal_rag.infrastructure.hybrid_retriever.HybridRetriever"):
+                        with patch("legal_rag.infrastructure.graph_expander.Neo4jGraphExpander"):
+                            with patch(
+                                "legal_rag.infrastructure.context_assembly.assemble_context"
+                            ) as mock_assemble:
+                                mock_assemble.return_value = {
+                                    "query": "test query",
+                                    "entities": [],
+                                    "relations": [],
+                                }
+                                result = main()
 
     assert result == 0
     captured = capsys.readouterr()
@@ -96,7 +153,26 @@ def test_main_query_command(capsys: pytest.CaptureFixture[str]) -> None:
 
 def test_run_query_with_validate_logic(capsys: pytest.CaptureFixture[str]) -> None:
     """Test that run_query with validate_logic flag shows validation output."""
-    result = run_query("test query", output_json=False, validate_logic=True)
+    with patch("legal_rag.cli.Settings") as mock_settings:
+        mock_settings.from_env.return_value = MagicMock(
+            neo4j_uri="bolt://localhost:7687",
+            neo4j_user="neo4j",
+            neo4j_password="test",
+            qdrant_url="http://localhost:6333",
+        )
+        with patch("legal_rag.infrastructure.qdrant_adapter.QdrantAdapter"):
+            with patch("legal_rag.infrastructure.neo4j_adapter.Neo4jAdapter"):
+                with patch("legal_rag.infrastructure.hybrid_retriever.HybridRetriever"):
+                    with patch("legal_rag.infrastructure.graph_expander.Neo4jGraphExpander"):
+                        with patch(
+                            "legal_rag.infrastructure.context_assembly.assemble_context"
+                        ) as mock_assemble:
+                            mock_assemble.return_value = {
+                                "query": "test query",
+                                "entities": [],
+                                "relations": [],
+                            }
+                            result = run_query("test query", output_json=False, validate_logic=True)
 
     assert result == 0
     captured = capsys.readouterr()
@@ -106,7 +182,26 @@ def test_run_query_with_validate_logic(capsys: pytest.CaptureFixture[str]) -> No
 
 def test_run_query_with_validate_logic_json(capsys: pytest.CaptureFixture[str]) -> None:
     """Test that run_query with validate_logic and JSON output includes validation."""
-    result = run_query("test query", output_json=True, validate_logic=True)
+    with patch("legal_rag.cli.Settings") as mock_settings:
+        mock_settings.from_env.return_value = MagicMock(
+            neo4j_uri="bolt://localhost:7687",
+            neo4j_user="neo4j",
+            neo4j_password="test",
+            qdrant_url="http://localhost:6333",
+        )
+        with patch("legal_rag.infrastructure.qdrant_adapter.QdrantAdapter"):
+            with patch("legal_rag.infrastructure.neo4j_adapter.Neo4jAdapter"):
+                with patch("legal_rag.infrastructure.hybrid_retriever.HybridRetriever"):
+                    with patch("legal_rag.infrastructure.graph_expander.Neo4jGraphExpander"):
+                        with patch(
+                            "legal_rag.infrastructure.context_assembly.assemble_context"
+                        ) as mock_assemble:
+                            mock_assemble.return_value = {
+                                "query": "test query",
+                                "entities": [],
+                                "relations": [],
+                            }
+                            result = run_query("test query", output_json=True, validate_logic=True)
 
     assert result == 0
     captured = capsys.readouterr()
@@ -121,7 +216,26 @@ def test_run_query_with_validate_logic_json(capsys: pytest.CaptureFixture[str]) 
 def test_main_query_command_with_validate_logic(capsys: pytest.CaptureFixture[str]) -> None:
     """Test that main can parse query command with --validate-logic flag."""
     with patch("sys.argv", ["legal_rag", "query", "test query", "--validate-logic"]):
-        result = main()
+        with patch("legal_rag.cli.Settings") as mock_settings:
+            mock_settings.from_env.return_value = MagicMock(
+                neo4j_uri="bolt://localhost:7687",
+                neo4j_user="neo4j",
+                neo4j_password="test",
+                qdrant_url="http://localhost:6333",
+            )
+            with patch("legal_rag.infrastructure.qdrant_adapter.QdrantAdapter"):
+                with patch("legal_rag.infrastructure.neo4j_adapter.Neo4jAdapter"):
+                    with patch("legal_rag.infrastructure.hybrid_retriever.HybridRetriever"):
+                        with patch("legal_rag.infrastructure.graph_expander.Neo4jGraphExpander"):
+                            with patch(
+                                "legal_rag.infrastructure.context_assembly.assemble_context"
+                            ) as mock_assemble:
+                                mock_assemble.return_value = {
+                                    "query": "test query",
+                                    "entities": [],
+                                    "relations": [],
+                                }
+                                result = main()
 
     assert result == 0
     captured = capsys.readouterr()
