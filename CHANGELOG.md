@@ -2,6 +2,14 @@
 
 <!-- version list -->
 
+## v0.18.1 (2026-12-19)
+
+### Bug Fixes
+
+- Store ontology literals and missing links in Neo4j
+  ([`c666f07`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/c666f07131b34faa4aca4acc100baaeab259adff))
+
+
 ## v0.18.0 (2026-12-18)
 
 ### Documentation
