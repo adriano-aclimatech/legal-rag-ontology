@@ -67,6 +67,8 @@ class Edge:
         target: The URI of the target entity.
         group: For union/intersection fillers, indicates which group.
         cardinality: For qualified cardinality restrictions, (property_uri, count).
+        value: Lexical value of a literal assertion, if this edge carries one.
+        datatype: Datatype URI of that literal, if any.
     """
 
     source: str
@@ -89,3 +91,5 @@ class Edge:
     target: str
     group: Literal["union", "intersection"] | None = None
     cardinality: tuple[str, int] | None = None
+    value: str | None = None
+    datatype: str | None = None

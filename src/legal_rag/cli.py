@@ -132,6 +132,7 @@ def run_ingest(ontology_file: Path, dry_run: bool, force: bool) -> int:
         settings = Settings.from_env(os.environ)
         qdrant_adapter = QdrantAdapter.from_config(url=settings.qdrant_url)
         embedding_generator = EmbeddingGenerator()
+        qdrant_adapter.ensure_collection(embedding_generator.dense_dim)
 
         # Generate embeddings for all entities
         entities_with_vectors = []
