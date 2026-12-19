@@ -4,11 +4,12 @@ Provides idempotent upsert operations for the Neo4j graph database.
 Uses MERGE to ensure no duplicates on re-ingestion.
 """
 
+import json
 from typing import Protocol
 
 from neo4j import Driver, GraphDatabase
 
-from legal_rag.domain.entities import Edge, OntologyEntity
+from legal_rag.domain.entities import Edge, OntologyEntity, Text
 
 
 class Neo4jPort(Protocol):
@@ -29,6 +30,28 @@ class Neo4jPort(Protocol):
     def upsert_edges(self, edges: list[Edge]) -> None:
         """Upsert multiple edges."""
         ...
+
+
+def _texts(texts: tuple[Text, ...]) -> str:
+    """Encode multilingual texts as a JSON string. Neo4j cannot store maps."""
+    return json.dumps([{"value": text.value, "language": text.language} for text in texts])
+
+
+def _descriptions(descriptions: dict[str, tuple[Text, ...]]) -> str:
+    """Encode descriptions as a JSON string."""
+    return json.dumps(
+        {
+            predicate: [{"value": text.value, "language": text.language} for text in texts]
+            for predicate, texts in descriptions.items()
+        }
+    )
+
+
+def _constraints(constraints: tuple[tuple[str, str, int], ...]) -> str:
+    """Encode cardinality constraints as a JSON string."""
+    return json.dumps(
+        [{"property": prop, "kind": kind, "count": count} for prop, kind, count in constraints]
+    )
 
 
 class Neo4jAdapter:
@@ -83,22 +106,12 @@ class Neo4jAdapter:
                 """,
                 uri=entity.uri,
                 kinds=list(entity.kinds),
-                labels=[
-                    {"value": label.value, "language": label.language} for label in entity.labels
-                ],
-                alt_labels=[
-                    {"value": alt.value, "language": alt.language} for alt in entity.alt_labels
-                ],
-                descriptions={
-                    pred: [{"value": text.value, "language": text.language} for text in texts]
-                    for pred, texts in entity.descriptions.items()
-                },
+                labels=_texts(entity.labels),
+                alt_labels=_texts(entity.alt_labels),
+                descriptions=_descriptions(entity.descriptions),
                 is_deprecated=entity.is_deprecated,
                 is_stub=entity.is_stub,
-                constraints=[
-                    {"property": prop, "kind": kind, "count": count}
-                    for prop, kind, count in entity.constraints
-                ],
+                constraints=_constraints(entity.constraints),
             )
 
     def upsert_edge(self, edge: Edge) -> None:
@@ -113,21 +126,29 @@ class Neo4jAdapter:
         with self.driver.session() as session:
             session.run(
                 """
-                MATCH (source:Entity {uri: $source_uri})
-                MATCH (target:Entity {uri: $target_uri})
+                MERGE (source:Entity {uri: $source_uri})
+                MERGE (target:Entity {uri: $target_uri})
                 MERGE (source)-[r:RELATIONSHIP {
                     predicate: $predicate,
                     kind: $kind
                 }]->(target)
                 SET r.group = $group,
-                    r.cardinality = $cardinality
+                    r.cardinality = $cardinality,
+                    r.value = $value,
+                    r.datatype = $datatype
                 """,
                 source_uri=edge.source,
                 target_uri=edge.target,
                 predicate=edge.predicate,
                 kind=edge.kind,
                 group=edge.group,
-                cardinality=edge.cardinality,
+                cardinality=(
+                    json.dumps([edge.cardinality[0], edge.cardinality[1]])
+                    if edge.cardinality is not None
+                    else None
+                ),
+                value=edge.value,
+                datatype=edge.datatype,
             )
 
     def upsert_entities(self, entities: list[OntologyEntity]) -> None:

@@ -47,6 +47,31 @@ def sample_edge() -> Edge:
     )
 
 
+def _assert_neo4j_safe(value: object) -> None:
+    """Neo4j properties are primitives or arrays of one primitive type."""
+    if value is None or isinstance(value, (str, int, float, bool)):
+        return
+    assert isinstance(value, list), f"not a Neo4j property: {value!r}"
+    if not value:
+        return
+    kind = type(value[0])
+    assert kind in (str, int, float, bool)
+    assert all(isinstance(item, kind) for item in value), value
+
+
+def test_upsert_entity_sends_only_primitive_properties(
+    mock_driver: MagicMock, sample_entity: OntologyEntity
+) -> None:
+    """A labeled entity must be writable. Neo4j rejects maps as property values."""
+    adapter = Neo4jAdapter(mock_driver)
+    adapter.upsert_entity(sample_entity)
+
+    session = mock_driver.session.return_value.__enter__.return_value
+    params = session.run.call_args.kwargs
+    for _name, value in params.items():
+        _assert_neo4j_safe(value)
+
+
 def test_upsert_entity_calls_merge(mock_driver: MagicMock, sample_entity: OntologyEntity) -> None:
     """Test that upsert_entity calls MERGE with correct parameters."""
     adapter = Neo4jAdapter(mock_driver)
@@ -60,6 +85,19 @@ def test_upsert_entity_calls_merge(mock_driver: MagicMock, sample_entity: Ontolo
     query = call_args[0][0]
     assert "MERGE" in query
     assert "uri: $uri" in query
+
+
+def test_upsert_edge_creates_missing_endpoints(
+    mock_driver: MagicMock, sample_edge: Edge
+) -> None:
+    """An edge whose target was not ingested must still be written."""
+    adapter = Neo4jAdapter(mock_driver)
+    adapter.upsert_edge(sample_edge)
+
+    query = mock_driver.session.return_value.__enter__.return_value.run.call_args[0][0]
+    assert "MERGE (source:Entity {uri: $source_uri})" in query
+    assert "MERGE (target:Entity {uri: $target_uri})" in query
+    assert "MATCH (target:Entity {uri: $target_uri})" not in query
 
 
 def test_upsert_edge_calls_merge(mock_driver: MagicMock, sample_edge: Edge) -> None:

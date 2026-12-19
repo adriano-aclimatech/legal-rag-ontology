@@ -92,6 +92,11 @@ def parse_ontology(ontology_path: Path) -> tuple[list[OntologyEntity], list[Edge
     return entities, edges
 
 
+def _is_vocabulary(uri: URIRef) -> bool:
+    """True for RDF, RDFS, OWL and XSD terms. Those are not domain individuals."""
+    return str(uri).startswith((str(RDF), str(RDFS), str(OWL), "http://www.w3.org/2001/XMLSchema#"))
+
+
 def _extract_entities(graph: Graph) -> Iterator[OntologyEntity]:
     """Extract all entities from the ontology graph."""
     # Collect all URIs that are declared as classes, individuals, or properties
@@ -106,9 +111,9 @@ def _extract_entities(graph: Graph) -> Iterator[OntologyEntity]:
     for ind in graph.subjects(RDF.type, OWL.NamedIndividual):
         if isinstance(ind, URIRef):
             entity_uris.add(ind)
-    # Also individuals typed with any class
+    # Individuals declared as such, or typed with a class from this ontology.
     for ind, _, obj in graph.triples((None, RDF.type, None)):
-        if isinstance(ind, URIRef) and isinstance(obj, URIRef) and obj != OWL.Class:
+        if isinstance(ind, URIRef) and isinstance(obj, URIRef) and not _is_vocabulary(obj):
             entity_uris.add(ind)
 
     # Properties
@@ -130,15 +135,8 @@ def _build_entity(graph: Graph, uri: URIRef) -> OntologyEntity:
         kinds.add("class")
     if (uri, RDF.type, OWL.NamedIndividual) in graph:
         kinds.add("individual")
-    # Check if typed with any class (individual)
     for _, _, obj in graph.triples((uri, RDF.type, None)):
-        if isinstance(obj, URIRef) and obj not in (
-            OWL.Class,
-            OWL.NamedIndividual,
-            OWL.ObjectProperty,
-            OWL.DatatypeProperty,
-            OWL.AnnotationProperty,
-        ):
+        if isinstance(obj, URIRef) and not _is_vocabulary(obj):
             kinds.add("individual")
     if (uri, RDF.type, OWL.ObjectProperty) in graph:
         kinds.add("object_property")
@@ -274,6 +272,26 @@ def _extract_base_edges(graph: Graph) -> Iterator[Edge]:
             and (p, RDF.type, OWL.ObjectProperty) in graph
         ):
             yield Edge(source=str(s), predicate=str(p), kind="assertion", target=str(o))
+
+    # Datatype and annotation values. The lexical value rides on the edge.
+    for s, p, o in graph.triples((None, None, None)):
+        if not (isinstance(s, URIRef) and isinstance(p, URIRef) and isinstance(o, Literal)):
+            continue
+        if (p, RDF.type, OWL.DatatypeProperty) not in graph and (
+            p,
+            RDF.type,
+            OWL.AnnotationProperty,
+        ) not in graph:
+            continue
+        datatype = str(o.datatype) if o.datatype is not None else None
+        yield Edge(
+            source=str(s),
+            predicate=str(p),
+            kind="assertion",
+            target=datatype or str(p),
+            value=str(o),
+            datatype=datatype,
+        )
 
     # subPropertyOf
     for s, _, o in graph.triples((None, RDFS.subPropertyOf, None)):

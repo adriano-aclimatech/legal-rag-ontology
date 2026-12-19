@@ -5,7 +5,7 @@ from unittest.mock import MagicMock, patch
 import pytest
 
 from legal_rag.domain.entities import Edge, OntologyEntity, Text
-from legal_rag.infrastructure.qdrant_adapter import QdrantAdapter, compute_content_hash
+from legal_rag.infrastructure.qdrant_adapter import QdrantAdapter, compute_content_hash, point_id
 
 
 @pytest.fixture
@@ -184,6 +184,29 @@ def test_upsert_entities_counts_updated(
     assert result == 2
 
 
+def test_upsert_entity_point_id_is_a_uuid(
+    sample_entity: OntologyEntity, sample_relations: list[Edge]
+) -> None:
+    """Qdrant rejects a URI as a point id. The id must be a UUID."""
+    import uuid
+
+    mock_client = MagicMock()
+    mock_client.retrieve.return_value = []
+    adapter = QdrantAdapter(mock_client)
+    adapter.upsert_entity(
+        entity=sample_entity,
+        dense_vector=[0.1] * 768,
+        sparse_vector={0: 0.5},
+        relations=sample_relations,
+        source_version="v1.0",
+    )
+
+    point = mock_client.upsert.call_args.kwargs["points"][0]
+    assert point.id != sample_entity.uri
+    uuid.UUID(str(point.id))
+    assert point.payload["uri"] == sample_entity.uri
+
+
 def test_payload_structure(sample_entity: OntologyEntity, sample_relations: list[Edge]) -> None:
     """Test that payload has the correct structure per spec §6."""
     mock_client = MagicMock()
@@ -256,7 +279,7 @@ def test_integration_upsert_entity() -> None:
         # Verify the entity was stored
         retrieved = adapter.client.retrieve(
             collection_name=adapter.collection_name,
-            ids=[entity.uri],
+            ids=[point_id(entity.uri)],
             with_payload=True,
         )
         assert len(retrieved) == 1

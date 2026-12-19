@@ -111,3 +111,25 @@ def test_edge_structure() -> None:
         assert isinstance(edge.target, str)
         assert edge.group is None or isinstance(edge.group, str)
         assert edge.cardinality is None or isinstance(edge.cardinality, tuple)
+
+
+def test_functional_property_is_not_an_individual() -> None:
+    """owl:FunctionalProperty is a property characteristic, not a domain individual."""
+    entities, _ = parse_ontology(FIXTURES_DIR / "basics.ttl")
+    has_main_party = next(e for e in entities if e.uri.endswith("hasMainParty"))
+    assert "object_property" in has_main_party.kinds
+    assert "individual" not in has_main_party.kinds
+
+
+def test_literal_assertions_are_kept() -> None:
+    """A date and an annotation on an individual must survive parsing."""
+    _, edges = parse_ontology(FIXTURES_DIR / "basics.ttl")
+    literals = {
+        (e.predicate.rsplit("#", 1)[-1], e.value, e.datatype)
+        for e in edges
+        if e.value is not None and e.source.endswith("agreement1")
+    }
+    assert ("signedOn", "2020-01-01", "http://www.w3.org/2001/XMLSchema#date") in literals
+    assert ("internalNote", "draft", None) in literals or any(
+        name == "internalNote" and value == "draft" for name, value, _datatype in literals
+    )

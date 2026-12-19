@@ -6,6 +6,7 @@ Supports both dense and sparse vectors for hybrid search.
 """
 
 import hashlib
+import uuid
 from typing import Protocol
 
 from qdrant_client import QdrantClient, models
@@ -35,6 +36,14 @@ class QdrantPort(Protocol):
     ) -> int:
         """Upsert multiple entities. Returns count of updated entities."""
         ...
+
+
+def point_id(uri: str) -> str:
+    """Stable Qdrant point id for an entity URI.
+
+    Qdrant accepts only an unsigned integer or a UUID, not an IRI.
+    """
+    return str(uuid.uuid5(uuid.NAMESPACE_URL, uri))
 
 
 def compute_content_hash(entity: OntologyEntity, relations: list[Edge]) -> str:
@@ -164,7 +173,7 @@ class QdrantAdapter:
         try:
             existing = self.client.retrieve(
                 collection_name=self.collection_name,
-                ids=[entity.uri],
+                ids=[point_id(entity.uri)],
                 with_payload=True,
             )
             if (
@@ -205,7 +214,7 @@ class QdrantAdapter:
             collection_name=self.collection_name,
             points=[
                 models.PointStruct(
-                    id=entity.uri,
+                    id=point_id(entity.uri),
                     vector={
                         "dense": dense_vector,
                         "sparse": models.SparseVector(
