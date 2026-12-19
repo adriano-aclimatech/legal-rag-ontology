@@ -87,9 +87,7 @@ def test_upsert_entity_calls_merge(mock_driver: MagicMock, sample_entity: Ontolo
     assert "uri: $uri" in query
 
 
-def test_upsert_edge_creates_missing_endpoints(
-    mock_driver: MagicMock, sample_edge: Edge
-) -> None:
+def test_upsert_edge_creates_missing_endpoints(mock_driver: MagicMock, sample_edge: Edge) -> None:
     """An edge whose target was not ingested must still be written."""
     adapter = Neo4jAdapter(mock_driver)
     adapter.upsert_edge(sample_edge)
