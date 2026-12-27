@@ -318,3 +318,27 @@ def test_run_ingest_with_unsatisfiable_classes(
     captured = capsys.readouterr()
     assert "WARNING" in captured.out
     assert "unsatisfiable" in captured.out.lower()
+
+
+def test_run_ingest_unverified_consistency_warns_and_continues(
+    sample_ontology: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """A reasoner failure must warn that consistency is unverified, not claim success."""
+    with (
+        patch("legal_rag.cli.validate_ontology") as mock_validate,
+        patch("legal_rag.cli.parse_ontology") as mock_parse,
+    ):
+        mock_validate.return_value = MagicMock(
+            is_consistent=None,
+            unsatisfiable_classes=[],
+            class_count=2,
+            error="Reasoner failed: simulated reasoner crash",
+        )
+        mock_parse.return_value = ([], [])
+
+        result = run_ingest(sample_ontology, dry_run=True, force=False)
+
+    assert result == 0
+    captured = capsys.readouterr()
+    assert "NOT verified" in captured.out
+    assert "ERROR" not in captured.out

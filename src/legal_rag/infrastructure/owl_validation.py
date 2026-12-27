@@ -9,13 +9,14 @@ class ValidationResult:
     """Result of validating an OWL ontology.
 
     Attributes:
-        is_consistent: Whether the ontology has no logical contradictions.
+        is_consistent: True if the reasoner verified consistency, False if it found a
+            contradiction, None if consistency could not be checked (reasoner failure).
         unsatisfiable_classes: List of class URIs that cannot have instances.
         class_count: Total number of classes in the ontology.
         error: Error message if validation failed catastrophically, None otherwise.
     """
 
-    is_consistent: bool
+    is_consistent: bool | None
     unsatisfiable_classes: list[str]
     class_count: int
     error: str | None = None
@@ -83,10 +84,9 @@ def validate_ontology(ontology_path: Path) -> ValidationResult:
             with onto:
                 sync_reasoner_hermit()
         except Exception as e:
-            # Reasoner failure doesn't mean the ontology is invalid,
-            # just that we can't check consistency
+            # The reasoner could not run: consistency is unknown, not proven.
             return ValidationResult(
-                is_consistent=True,  # Assume consistent if reasoner fails
+                is_consistent=None,
                 unsatisfiable_classes=[],
                 class_count=class_count,
                 error=f"Reasoner failed: {e}",
