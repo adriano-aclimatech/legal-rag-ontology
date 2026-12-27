@@ -109,3 +109,63 @@ def test_parse_enumeration_class(ontology_with_enumeration: Path) -> None:
     assert "http://example.org/onto#Open" in case_status.enumeration_members
     assert "http://example.org/onto#Closed" in case_status.enumeration_members
     assert "http://example.org/onto#Pending" in case_status.enumeration_members
+
+
+@pytest.fixture
+def ontology_with_complement_and_key(tmp_path: Path) -> Path:
+    """Create an ontology with complementOf and hasKey."""
+    ontology = tmp_path / "complement_key.ttl"
+    ontology.write_text(
+        """@prefix : <http://example.org/onto#> .
+@prefix owl: <http://www.w3.org/2002/07/owl#> .
+@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .
+@prefix rdfs: <http://www.w3.org/2000/01/rdf-schema#> .
+
+<http://example.org/onto> a owl:Ontology .
+
+:LivingThing a owl:Class ;
+    rdfs:label "living thing" .
+
+:NonLivingThing a owl:Class ;
+    rdfs:label "non-living thing" ;
+    owl:complementOf :LivingThing .
+
+:Person a owl:Class ;
+    rdfs:label "person" ;
+    owl:hasKey (:ssn) .
+
+:ssn a owl:DatatypeProperty ;
+    rdfs:label "SSN" .
+
+:alice a :Person ;
+    owl:differentFrom :bob .
+
+:bob a :Person ;
+    rdfs:label "Bob" .
+""",
+        encoding="utf-8",
+    )
+    return ontology
+
+
+def test_parse_complement_of(ontology_with_complement_and_key: Path) -> None:
+    """owl:complementOf must be captured."""
+    entities, _ = parse_ontology(ontology_with_complement_and_key)
+    non_living = next(e for e in entities if "NonLivingThing" in e.uri)
+    assert non_living.complement_of == "http://example.org/onto#LivingThing"
+
+
+def test_parse_has_key(ontology_with_complement_and_key: Path) -> None:
+    """owl:hasKey must be captured."""
+    entities, _ = parse_ontology(ontology_with_complement_and_key)
+    person = next(e for e in entities if "Person" in e.uri and "NonLiving" not in e.uri)
+    assert len(person.key_properties) == 1
+    assert "http://example.org/onto#ssn" in person.key_properties
+
+
+def test_parse_different_from(ontology_with_complement_and_key: Path) -> None:
+    """owl:differentFrom must be captured."""
+    entities, _ = parse_ontology(ontology_with_complement_and_key)
+    alice = next(e for e in entities if "alice" in e.uri)
+    assert len(alice.different_from) == 1
+    assert "http://example.org/onto#bob" in alice.different_from

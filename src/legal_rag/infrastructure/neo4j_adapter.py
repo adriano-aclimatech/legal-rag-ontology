@@ -59,6 +59,16 @@ def _enumeration_members(members: tuple[str, ...]) -> str:
     return json.dumps(list(members))
 
 
+def _key_properties(props: tuple[str, ...]) -> str:
+    """Encode key properties as a JSON string."""
+    return json.dumps(list(props))
+
+
+def _different_from(uris: tuple[str, ...]) -> str:
+    """Encode differentFrom URIs as a JSON string."""
+    return json.dumps(list(uris))
+
+
 def _entity_name(entity: OntologyEntity) -> str:
     """Return a human-readable name for the entity.
 
@@ -131,7 +141,10 @@ class Neo4jAdapter:
                     e.is_reflexive = $is_reflexive,
                     e.is_irreflexive = $is_irreflexive,
                     e.is_transitive = $is_transitive,
-                    e.enumeration_members = $enumeration_members
+                    e.enumeration_members = $enumeration_members,
+                    e.complement_of = $complement_of,
+                    e.key_properties = $key_properties,
+                    e.different_from = $different_from
                 """,
                 uri=entity.uri,
                 name=_entity_name(entity),
@@ -150,6 +163,9 @@ class Neo4jAdapter:
                 is_irreflexive=entity.is_irreflexive,
                 is_transitive=entity.is_transitive,
                 enumeration_members=_enumeration_members(entity.enumeration_members),
+                complement_of=entity.complement_of,
+                key_properties=_key_properties(entity.key_properties),
+                different_from=_different_from(entity.different_from),
             )
 
     def upsert_edge(self, edge: Edge) -> None:

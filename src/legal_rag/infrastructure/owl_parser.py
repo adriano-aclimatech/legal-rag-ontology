@@ -202,6 +202,32 @@ def _build_entity(graph: Graph, uri: URIRef) -> OntologyEntity:
         except Exception:
             pass
 
+    # Extract complementOf
+    complement_of: str | None = None
+    for _, _, comp in graph.triples((uri, OWL.complementOf, None)):
+        if isinstance(comp, URIRef):
+            complement_of = str(comp)
+            break
+
+    # Extract hasKey
+    key_properties: list[str] = []
+    for _, _, key_list in graph.triples((uri, OWL.hasKey, None)):
+        try:
+            from rdflib.collection import Collection
+
+            keys = list(Collection(graph, key_list))
+            for key in keys:
+                if isinstance(key, URIRef):
+                    key_properties.append(str(key))
+        except Exception:
+            pass
+
+    # Extract differentFrom
+    different_from: list[str] = []
+    for _, _, diff in graph.triples((uri, OWL.differentFrom, None)):
+        if isinstance(diff, URIRef):
+            different_from.append(str(diff))
+
     # Extract constraints (cardinality restrictions)
     constraints: list[tuple[str, str, int]] = []
     for _, _, restriction in graph.triples((uri, RDFS.subClassOf, None)):
@@ -238,6 +264,9 @@ def _build_entity(graph: Graph, uri: URIRef) -> OntologyEntity:
         is_irreflexive=is_irreflexive,
         is_transitive=is_transitive,
         enumeration_members=tuple(enumeration_members),
+        complement_of=complement_of,
+        key_properties=tuple(key_properties),
+        different_from=tuple(different_from),
     )
 
 

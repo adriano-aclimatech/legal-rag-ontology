@@ -69,6 +69,9 @@ class OntologyEntity:
     is_irreflexive: bool = False
     is_transitive: bool = False
     enumeration_members: tuple[str, ...] = ()
+    complement_of: str | None = None
+    key_properties: tuple[str, ...] = ()
+    different_from: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
