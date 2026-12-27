@@ -70,6 +70,10 @@ Purpose: A repeatable pipeline that turns the ontology file into a graph and a v
 | 2.4 | `[lane:gate]` `[tdd:required]` Embedding + Qdrant upsert (dense + sparse), payload per spec §6, idempotent by content hash | `pytest -m integration tests/test_qdrant_upsert.py` PASSES; dense and sparse vectors present; only changed entities are re-embedded; payload references the Neo4j node key | 2.2, 2.3 | cc:TODO |
 | 2.5 | `[lane:gate]` `[tdd:required]` Post-extraction validation: SHACL check on extracted entities before upsert. Validate that entities conform to ontology constraints (cardinality, value types, required properties). Report violations; fail ingestion on critical violations. | `pytest tests/test_shacl_validation.py` PASSES on synthetic fixtures (valid entities pass, invalid entities fail with clear error); validation runs after parsing, before upsert | 2.1 | cc:TODO |
 | 2.6 | `[lane:gate]` `[tdd:required]` CLI: `python -m legal_rag ingest --file <ontology> [--dry-run] [--force]` | `--dry-run` prints counts without writing; `--force` re-embeds everything; progress and errors on output; ingests into both databases; ingesting a fixture ontology completes; validation reports are printed | 2.4, 2.5 | cc:TODO |
+| 2.7 | `[lane:fast]` `[tdd:required]` CLI environment bootstrap: `main()` loads the nearest `.env` into the process environment via python-dotenv before handling a command; exported variables keep precedence; `config.py` keeps reading the environment only | `pytest tests/test_cli_env.py` PASSES (dotenv file read from cwd; existing vars not overridden; no file is a no-op; `main()` runs the bootstrap); full suite, `ruff`, `mypy` green | 1.0 | cc:IN_PROGRESS |
+
+**Added 2026-12-26:** Task 2.7 approved by Adriano Lima in chat ("do it") after the ingest CLI failed with
+`NEO4J_PASSWORD is required` despite a populated `.env`, because nothing bridged the file into the environment.
 
 ---
 

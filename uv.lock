@@ -559,12 +559,13 @@ wheels = [
 
 [[package]]
 name = "legal-rag"
-version = "0.17.0"
+version = "0.18.1"
 source = { editable = "." }
 dependencies = [
     { name = "neo4j" },
     { name = "owlready2" },
     { name = "pyshacl" },
+    { name = "python-dotenv" },
     { name = "qdrant-client" },
     { name = "rdflib" },
     { name = "z3-solver" },
@@ -585,6 +586,7 @@ requires-dist = [
     { name = "neo4j", specifier = ">=6.4.1" },
     { name = "owlready2", specifier = ">=0.51" },
     { name = "pyshacl", specifier = ">=0.40.2" },
+    { name = "python-dotenv", specifier = ">=1.2.5" },
     { name = "qdrant-client", specifier = ">=1.20.1" },
     { name = "rdflib", specifier = ">=7.6.0" },
     { name = "z3-solver", specifier = ">=5.5.0.0" },
@@ -1460,6 +1462,15 @@ dependencies = [
 sdist = { url = "https://files.pythonhosted.org/packages/ff/70/524200ff00d059fc41c264af018c275bbd7619ddf01698655acc50e989ee/python_discovery-1.9.10.tar.gz", hash = "sha256:048422aae4cada8777488c9925f653e6831130016fa0809d6e07fa2c87df5dd1", size = 153865, upload-time = "2026-12-04T15:44:02.451Z" }
 wheels = [
     { url = "https://files.pythonhosted.org/packages/e7/2d/2ad82a254f697b28910aa18f461ad417c900e49d66c057b8cc8fcc72746c/python_discovery-1.9.10-py3-none-any.whl", hash = "sha256:c58a4bdba347a890db32a2d715025aa7445436dddd117614f1199de00a3d04b9", size = 100527, upload-time = "2026-12-04T15:44:01.173Z" },
+]
+
+[[package]]
+name = "python-dotenv"
+version = "1.2.5"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/82/6c/4ad2b1fd498588b670e69dede1e18e9e12674789105b7bf0e373abbd06f2/python_dotenv-1.2.5.tar.gz", hash = "sha256:1167a9181eac99aaee333b23145ef2c9c4f616bb079738aa7f4ccd2bbcaac245", size = 73214, upload-time = "2026-12-26T03:55:13.294Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/d8/a4/fcf237989bf55cbec89815d0520bc804748ff216537b905b8bc1efa902b6/python_dotenv-1.2.5-py3-none-any.whl", hash = "sha256:073c49d7fb901a4825ab4a42bb8c4b18e1a13b7b920344888a6f40dc1f9ae300", size = 25450, upload-time = "2026-12-26T03:55:11.797Z" },
 ]
 
 [[package]]
