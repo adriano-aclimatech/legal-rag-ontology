@@ -341,4 +341,5 @@ def test_run_ingest_unverified_consistency_warns_and_continues(
     assert result == 0
     captured = capsys.readouterr()
     assert "NOT verified" in captured.out
+    assert "simulated reasoner crash" in captured.out
     assert "ERROR" not in captured.out

@@ -96,7 +96,13 @@ def run_ingest(ontology_file: Path, dry_run: bool, force: bool) -> int:
                 print(f"  - {cls}")
             if len(validation_result.unsatisfiable_classes) > 5:
                 print(f"  ... and {len(validation_result.unsatisfiable_classes) - 5} more")
-        print(f"✓ Ontology validated: {validation_result.class_count} classes")
+        if validation_result.is_consistent is None:
+            print(
+                f"✓ Ontology parsed: {validation_result.class_count} classes "
+                "(consistency NOT verified)"
+            )
+        else:
+            print(f"✓ Ontology validated: {validation_result.class_count} classes")
     except Exception as e:
         print(f"ERROR: Validation failed: {e}")
         return 1
