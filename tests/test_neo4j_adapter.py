@@ -85,6 +85,47 @@ def test_upsert_entity_calls_merge(mock_driver: MagicMock, sample_entity: Ontolo
     query = call_args[0][0]
     assert "MERGE" in query
     assert "uri: $uri" in query
+    assert "e.name = $name" in query
+
+
+def test_upsert_entity_name_from_label(mock_driver: MagicMock) -> None:
+    """Entity name should come from the first rdfs:label when present."""
+    from legal_rag.domain.entities import Text
+
+    entity = OntologyEntity(
+        uri="http://example.org#Foo",
+        kinds=frozenset({"class"}),
+        labels=(Text(value="Foo Class", language="en"),),
+        alt_labels=(),
+        descriptions={},
+        is_deprecated=False,
+        is_stub=False,
+        constraints=(),
+    )
+    adapter = Neo4jAdapter(mock_driver)
+    adapter.upsert_entity(entity)
+
+    call_kwargs = mock_driver.session.return_value.__enter__.return_value.run.call_args[1]
+    assert call_kwargs["name"] == "Foo Class"
+
+
+def test_upsert_entity_name_from_iri_fragment(mock_driver: MagicMock) -> None:
+    """Entity name should fall back to the IRI local part when no label exists."""
+    entity = OntologyEntity(
+        uri="http://example.org#Bar",
+        kinds=frozenset({"class"}),
+        labels=(),
+        alt_labels=(),
+        descriptions={},
+        is_deprecated=False,
+        is_stub=False,
+        constraints=(),
+    )
+    adapter = Neo4jAdapter(mock_driver)
+    adapter.upsert_entity(entity)
+
+    call_kwargs = mock_driver.session.return_value.__enter__.return_value.run.call_args[1]
+    assert call_kwargs["name"] == "Bar"
 
 
 def test_upsert_edge_creates_missing_endpoints(mock_driver: MagicMock, sample_edge: Edge) -> None:

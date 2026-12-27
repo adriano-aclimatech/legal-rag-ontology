@@ -54,6 +54,21 @@ def _constraints(constraints: tuple[tuple[str, str, int], ...]) -> str:
     )
 
 
+def _entity_name(entity: OntologyEntity) -> str:
+    """Return a human-readable name for the entity.
+
+    Uses the first rdfs:label if present, otherwise falls back to the IRI local part
+    (the fragment after '#' or the segment after the last '/').
+    """
+    if entity.labels:
+        return entity.labels[0].value
+    # Fall back to IRI fragment
+    uri = entity.uri
+    if "#" in uri:
+        return uri.rsplit("#", 1)[1]
+    return uri.rsplit("/", 1)[-1]
+
+
 class Neo4jAdapter:
     """Neo4j adapter implementing the Neo4jPort."""
 
@@ -97,6 +112,7 @@ class Neo4jAdapter:
                 """
                 MERGE (e:Entity {uri: $uri})
                 SET e.kinds = $kinds,
+                    e.name = $name,
                     e.labels = $labels,
                     e.alt_labels = $alt_labels,
                     e.descriptions = $descriptions,
@@ -105,6 +121,7 @@ class Neo4jAdapter:
                     e.constraints = $constraints
                 """,
                 uri=entity.uri,
+                name=_entity_name(entity),
                 kinds=list(entity.kinds),
                 labels=_texts(entity.labels),
                 alt_labels=_texts(entity.alt_labels),
