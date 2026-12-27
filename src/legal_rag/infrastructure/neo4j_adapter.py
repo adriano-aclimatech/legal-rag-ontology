@@ -54,6 +54,11 @@ def _constraints(constraints: tuple[tuple[str, str, int], ...]) -> str:
     )
 
 
+def _enumeration_members(members: tuple[str, ...]) -> str:
+    """Encode enumeration members as a JSON string."""
+    return json.dumps(list(members))
+
+
 def _entity_name(entity: OntologyEntity) -> str:
     """Return a human-readable name for the entity.
 
@@ -118,7 +123,15 @@ class Neo4jAdapter:
                     e.descriptions = $descriptions,
                     e.is_deprecated = $is_deprecated,
                     e.is_stub = $is_stub,
-                    e.constraints = $constraints
+                    e.constraints = $constraints,
+                    e.is_functional = $is_functional,
+                    e.is_inverse_functional = $is_inverse_functional,
+                    e.is_symmetric = $is_symmetric,
+                    e.is_asymmetric = $is_asymmetric,
+                    e.is_reflexive = $is_reflexive,
+                    e.is_irreflexive = $is_irreflexive,
+                    e.is_transitive = $is_transitive,
+                    e.enumeration_members = $enumeration_members
                 """,
                 uri=entity.uri,
                 name=_entity_name(entity),
@@ -129,6 +142,14 @@ class Neo4jAdapter:
                 is_deprecated=entity.is_deprecated,
                 is_stub=entity.is_stub,
                 constraints=_constraints(entity.constraints),
+                is_functional=entity.is_functional,
+                is_inverse_functional=entity.is_inverse_functional,
+                is_symmetric=entity.is_symmetric,
+                is_asymmetric=entity.is_asymmetric,
+                is_reflexive=entity.is_reflexive,
+                is_irreflexive=entity.is_irreflexive,
+                is_transitive=entity.is_transitive,
+                enumeration_members=_enumeration_members(entity.enumeration_members),
             )
 
     def upsert_edge(self, edge: Edge) -> None:
