@@ -71,9 +71,13 @@ Purpose: A repeatable pipeline that turns the ontology file into a graph and a v
 | 2.5 | `[lane:gate]` `[tdd:required]` Post-extraction validation: SHACL check on extracted entities before upsert. Validate that entities conform to ontology constraints (cardinality, value types, required properties). Report violations; fail ingestion on critical violations. | `pytest tests/test_shacl_validation.py` PASSES on synthetic fixtures (valid entities pass, invalid entities fail with clear error); validation runs after parsing, before upsert | 2.1 | cc:TODO |
 | 2.6 | `[lane:gate]` `[tdd:required]` CLI: `python -m legal_rag ingest --file <ontology> [--dry-run] [--force]` | `--dry-run` prints counts without writing; `--force` re-embeds everything; progress and errors on output; ingests into both databases; ingesting a fixture ontology completes; validation reports are printed | 2.4, 2.5 | cc:TODO |
 | 2.7 | `[lane:fast]` `[tdd:required]` CLI environment bootstrap: `main()` loads the nearest `.env` into the process environment via python-dotenv before handling a command; exported variables keep precedence; `config.py` keeps reading the environment only | `pytest tests/test_cli_env.py` PASSES (dotenv file read from cwd; existing vars not overridden; no file is a no-op; `main()` runs the bootstrap); full suite, `ruff`, `mypy` green | 1.0 | cc:IN_PROGRESS |
+| 2.8 | `[lane:fast]` `[tdd:required]` Honest reasoner gate: when HermiT cannot run (e.g. SWRL built-ins), `validate_ontology` returns `is_consistent=None` and the CLI prints an explicit `WARNING: consistency NOT verified` instead of silently claiming success; `is_consistent=False` still aborts ingestion | `pytest tests/test_owl_validation.py::test_reasoner_failure_marks_consistency_unverified` PASSES (monkeypatched reasoner crash → `is_consistent is None`, error set); `pytest tests/test_cli.py::test_run_ingest_unverified_consistency_warns_and_continues` PASSES (dry-run ingest prints "NOT verified", rc 0, no ERROR); existing consistent/inconsistent fixtures unchanged; full suite, `ruff`, `mypy` green | 2.0 | cc:IN_PROGRESS |
 
 **Added 2026-12-26:** Task 2.7 approved by Adriano Lima in chat ("do it") after the ingest CLI failed with
 `NEO4J_PASSWORD is required` despite a populated `.env`, because nothing bridged the file into the environment.
+
+**Added 2026-12-27:** Task 2.8 approved by Adriano Lima in chat ("obviously you need to fix the code") after
+inspecting the Neo4j data and the silent `is_consistent=True` on a crashed reasoner.
 
 ---
 
