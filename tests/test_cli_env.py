@@ -26,6 +26,7 @@ def test_load_environment_reads_dotenv_from_cwd(
     """A .env file in the current directory is loaded into the process environment."""
     (tmp_path / ".env").write_text(f"{_KEY}=from-dotenv\n", encoding="utf-8")
     monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr("legal_rag.cli.find_dotenv", lambda usecwd: str(tmp_path / ".env"))
     env = _patched_environ(monkeypatch, {})
 
     load_environment()
@@ -52,6 +53,7 @@ def test_load_environment_empty_dotfile_is_noop(
     """An empty nearest dotfile adds nothing."""
     (tmp_path / ".env").write_text("", encoding="utf-8")
     monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr("legal_rag.cli.find_dotenv", lambda usecwd: str(tmp_path / ".env"))
     env = _patched_environ(monkeypatch, {})
 
     load_environment()
@@ -79,6 +81,7 @@ def test_main_bootstraps_environment(tmp_path: Path, monkeypatch: pytest.MonkeyP
     _patched_environ(monkeypatch, {})
 
     with patch.object(sys, "argv", ["legal_rag"]):
-        main()
+        rc = main()
 
     assert os.environ[_KEY] == "loaded"
+    assert rc == 1  # no subcommand → help printed, rc 1
