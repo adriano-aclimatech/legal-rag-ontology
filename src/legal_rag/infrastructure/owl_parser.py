@@ -179,6 +179,55 @@ def _build_entity(graph: Graph, uri: URIRef) -> OntologyEntity:
         Literal("true"),
     ) in graph
 
+    # Extract property characteristics
+    is_functional = (uri, RDF.type, OWL.FunctionalProperty) in graph
+    is_inverse_functional = (uri, RDF.type, OWL.InverseFunctionalProperty) in graph
+    is_symmetric = (uri, RDF.type, OWL.SymmetricProperty) in graph
+    is_asymmetric = (uri, RDF.type, OWL.AsymmetricProperty) in graph
+    is_reflexive = (uri, RDF.type, OWL.ReflexiveProperty) in graph
+    is_irreflexive = (uri, RDF.type, OWL.IrreflexiveProperty) in graph
+    is_transitive = (uri, RDF.type, OWL.TransitiveProperty) in graph
+
+    # Extract enumeration members (owl:oneOf)
+    enumeration_members: list[str] = []
+    for _, _, oneof_list in graph.triples((uri, OWL.oneOf, None)):
+        # oneOf points to an RDF list
+        try:
+            from rdflib.collection import Collection
+
+            members = list(Collection(graph, oneof_list))
+            for member in members:
+                if isinstance(member, (URIRef, Literal)):
+                    enumeration_members.append(str(member))
+        except Exception:
+            pass
+
+    # Extract complementOf
+    complement_of: str | None = None
+    for _, _, comp in graph.triples((uri, OWL.complementOf, None)):
+        if isinstance(comp, URIRef):
+            complement_of = str(comp)
+            break
+
+    # Extract hasKey
+    key_properties: list[str] = []
+    for _, _, key_list in graph.triples((uri, OWL.hasKey, None)):
+        try:
+            from rdflib.collection import Collection
+
+            keys = list(Collection(graph, key_list))
+            for key in keys:
+                if isinstance(key, URIRef):
+                    key_properties.append(str(key))
+        except Exception:
+            pass
+
+    # Extract differentFrom
+    different_from: list[str] = []
+    for _, _, diff in graph.triples((uri, OWL.differentFrom, None)):
+        if isinstance(diff, URIRef):
+            different_from.append(str(diff))
+
     # Extract constraints (cardinality restrictions)
     constraints: list[tuple[str, str, int]] = []
     for _, _, restriction in graph.triples((uri, RDFS.subClassOf, None)):
@@ -207,6 +256,17 @@ def _build_entity(graph: Graph, uri: URIRef) -> OntologyEntity:
         is_deprecated=is_deprecated,
         is_stub=is_stub,
         constraints=tuple(constraints),
+        is_functional=is_functional,
+        is_inverse_functional=is_inverse_functional,
+        is_symmetric=is_symmetric,
+        is_asymmetric=is_asymmetric,
+        is_reflexive=is_reflexive,
+        is_irreflexive=is_irreflexive,
+        is_transitive=is_transitive,
+        enumeration_members=tuple(enumeration_members),
+        complement_of=complement_of,
+        key_properties=tuple(key_properties),
+        different_from=tuple(different_from),
     )
 
 

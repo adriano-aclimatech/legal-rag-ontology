@@ -36,6 +36,13 @@ class OntologyEntity:
         is_deprecated: Whether this entity is marked as deprecated.
         is_stub: Whether this entity is a stub (referenced but not declared).
         constraints: Cardinality constraints as (property_uri, kind, count) tuples.
+        is_functional: Whether this is an owl:FunctionalProperty.
+        is_inverse_functional: Whether this is an owl:InverseFunctionalProperty.
+        is_symmetric: Whether this is an owl:SymmetricProperty.
+        is_asymmetric: Whether this is an owl:AsymmetricProperty.
+        is_reflexive: Whether this is an owl:ReflexiveProperty.
+        is_irreflexive: Whether this is an owl:IrreflexiveProperty.
+        is_transitive: Whether this is an owl:TransitiveProperty.
     """
 
     uri: str
@@ -54,6 +61,17 @@ class OntologyEntity:
     is_deprecated: bool
     is_stub: bool
     constraints: tuple[tuple[str, str, int], ...]
+    is_functional: bool = False
+    is_inverse_functional: bool = False
+    is_symmetric: bool = False
+    is_asymmetric: bool = False
+    is_reflexive: bool = False
+    is_irreflexive: bool = False
+    is_transitive: bool = False
+    enumeration_members: tuple[str, ...] = ()
+    complement_of: str | None = None
+    key_properties: tuple[str, ...] = ()
+    different_from: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
