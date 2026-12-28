@@ -2,6 +2,24 @@
 
 <!-- version list -->
 
+## v0.20.0 (2026-12-28)
+
+### Bug Fixes
+
+- **validation**: Avoid misleading 'validated' caption when reasoner did not run
+  ([`684026a`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/684026a9d61dae9362de6ca16201cd08c7f9fe4f))
+
+### Documentation
+
+- **plans**: Add task 2.8 for honest reasoner gate
+  ([`6d899f4`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/6d899f4f82b97fa2833308915965a5b4d231a9cc))
+
+### Features
+
+- **validation**: Report reasoner failure as unverified instead of claiming consistency
+  ([`a7386d3`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/a7386d365626dd7de7844ca6485b2e3688fde9bd))
+
+
 ## v0.19.0 (2026-12-28)
 
 ### Bug Fixes
