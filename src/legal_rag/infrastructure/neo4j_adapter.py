@@ -54,6 +54,36 @@ def _constraints(constraints: tuple[tuple[str, str, int], ...]) -> str:
     )
 
 
+def _entity_name(entity: OntologyEntity) -> str:
+    """Return a human-readable name for the entity.
+
+    Uses the first rdfs:label if present, otherwise falls back to the IRI local part
+    (the fragment after '#' or the segment after the last '/').
+    """
+    if entity.labels:
+        return entity.labels[0].value
+    # Fall back to IRI fragment
+    uri = entity.uri
+    if "#" in uri:
+        return uri.rsplit("#", 1)[1]
+    return uri.rsplit("/", 1)[-1]
+
+
+def _enumeration_members(members: tuple[str, ...]) -> str:
+    """Encode enumeration members as a JSON string."""
+    return json.dumps(list(members))
+
+
+def _key_properties(props: tuple[str, ...]) -> str:
+    """Encode key properties as a JSON string."""
+    return json.dumps(list(props))
+
+
+def _different_from(uris: tuple[str, ...]) -> str:
+    """Encode differentFrom URIs as a JSON string."""
+    return json.dumps(list(uris))
+
+
 class Neo4jAdapter:
     """Neo4j adapter implementing the Neo4jPort."""
 
@@ -97,14 +127,27 @@ class Neo4jAdapter:
                 """
                 MERGE (e:Entity {uri: $uri})
                 SET e.kinds = $kinds,
+                    e.name = $name,
                     e.labels = $labels,
                     e.alt_labels = $alt_labels,
                     e.descriptions = $descriptions,
                     e.is_deprecated = $is_deprecated,
                     e.is_stub = $is_stub,
-                    e.constraints = $constraints
+                    e.constraints = $constraints,
+                    e.is_functional = $is_functional,
+                    e.is_inverse_functional = $is_inverse_functional,
+                    e.is_symmetric = $is_symmetric,
+                    e.is_asymmetric = $is_asymmetric,
+                    e.is_reflexive = $is_reflexive,
+                    e.is_irreflexive = $is_irreflexive,
+                    e.is_transitive = $is_transitive,
+                    e.enumeration_members = $enumeration_members,
+                    e.complement_of = $complement_of,
+                    e.key_properties = $key_properties,
+                    e.different_from = $different_from
                 """,
                 uri=entity.uri,
+                name=_entity_name(entity),
                 kinds=list(entity.kinds),
                 labels=_texts(entity.labels),
                 alt_labels=_texts(entity.alt_labels),
@@ -112,6 +155,17 @@ class Neo4jAdapter:
                 is_deprecated=entity.is_deprecated,
                 is_stub=entity.is_stub,
                 constraints=_constraints(entity.constraints),
+                is_functional=entity.is_functional,
+                is_inverse_functional=entity.is_inverse_functional,
+                is_symmetric=entity.is_symmetric,
+                is_asymmetric=entity.is_asymmetric,
+                is_reflexive=entity.is_reflexive,
+                is_irreflexive=entity.is_irreflexive,
+                is_transitive=entity.is_transitive,
+                enumeration_members=_enumeration_members(entity.enumeration_members),
+                complement_of=entity.complement_of,
+                key_properties=_key_properties(entity.key_properties),
+                different_from=_different_from(entity.different_from),
             )
 
     def upsert_edge(self, edge: Edge) -> None:
