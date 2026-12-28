@@ -559,7 +559,7 @@ wheels = [
 
 [[package]]
 name = "legal-rag"
-version = "0.18.1"
+version = "0.20.0"
 source = { editable = "." }
 dependencies = [
     { name = "neo4j" },

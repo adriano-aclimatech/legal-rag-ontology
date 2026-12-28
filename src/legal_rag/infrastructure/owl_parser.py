@@ -192,15 +192,12 @@ def _build_entity(graph: Graph, uri: URIRef) -> OntologyEntity:
     enumeration_members: list[str] = []
     for _, _, oneof_list in graph.triples((uri, OWL.oneOf, None)):
         # oneOf points to an RDF list
-        try:
-            from rdflib.collection import Collection
+        from rdflib.collection import Collection
 
-            members = list(Collection(graph, oneof_list))
-            for member in members:
-                if isinstance(member, (URIRef, Literal)):
-                    enumeration_members.append(str(member))
-        except Exception:
-            pass
+        members = list(Collection(graph, oneof_list))
+        for member in members:
+            if isinstance(member, (URIRef, Literal)):
+                enumeration_members.append(str(member))
 
     # Extract complementOf
     complement_of: str | None = None
@@ -212,15 +209,12 @@ def _build_entity(graph: Graph, uri: URIRef) -> OntologyEntity:
     # Extract hasKey
     key_properties: list[str] = []
     for _, _, key_list in graph.triples((uri, OWL.hasKey, None)):
-        try:
-            from rdflib.collection import Collection
+        from rdflib.collection import Collection
 
-            keys = list(Collection(graph, key_list))
-            for key in keys:
-                if isinstance(key, URIRef):
-                    key_properties.append(str(key))
-        except Exception:
-            pass
+        keys = list(Collection(graph, key_list))
+        for key in keys:
+            if isinstance(key, URIRef):
+                key_properties.append(str(key))
 
     # Extract differentFrom
     different_from: list[str] = []
