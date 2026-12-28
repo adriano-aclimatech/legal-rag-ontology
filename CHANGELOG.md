@@ -2,6 +2,24 @@
 
 <!-- version list -->
 
+## v0.19.0 (2026-12-28)
+
+### Bug Fixes
+
+- **cli**: Address review comments — docstring citation, rc assertion, mock find_dotenv
+  ([`d265eee`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/d265eeef540cc06ba378926057107eb8c332e61f))
+
+### Continuous Integration
+
+- Run the CI commands before every commit
+  ([`47379dc`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/47379dc3011d14f0487e14a89efa657601db1d0e))
+
+### Features
+
+- **cli**: Bootstrap env vars from a local dotenv file at startup
+  ([`5a7614d`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/5a7614de0751113fc59d1c1a6b38197b85a1d897))
+
+
 ## v0.18.1 (2026-12-19)
 
 ### Bug Fixes
