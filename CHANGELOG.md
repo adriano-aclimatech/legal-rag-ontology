@@ -2,6 +2,19 @@
 
 <!-- version list -->
 
+## v0.21.0 (2026-12-28)
+
+### Bug Fixes
+
+- **owl**: Remove silent exception swallowing in RDF list parsing
+  ([`a642976`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/a6429764207eac40d2fa97c3f1772c734ba37889))
+
+### Features
+
+- **owl**: Preserve property characteristics, enumerations, complementOf, hasKey, differentFrom
+  ([`852c443`](https://github.com/adriano-aclimatech/legal-rag-ontology/commit/852c443d5992bd736f6817023d128b3d9467da2e))
+
+
 ## v0.20.0 (2026-12-28)
 
 ### Bug Fixes
