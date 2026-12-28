@@ -10,14 +10,30 @@ import json
 import sys
 from pathlib import Path
 
+from dotenv import find_dotenv, load_dotenv
+
 from legal_rag.config import Settings
 from legal_rag.infrastructure.neo4j_adapter import Neo4jAdapter
 from legal_rag.infrastructure.owl_parser import parse_ontology
 from legal_rag.infrastructure.owl_validation import validate_ontology
 
 
+def load_environment() -> None:
+    """Load the nearest `.env` file into the process environment.
+
+    Variables already present in the environment are never overridden, so an
+    exported value always wins over the file. `Settings.from_env` keeps reading
+    the environment only; this is the single bridge from dotfile to environment
+    and lives in the CLI entry point per task 2.7 in `Plans.md` (entry points
+    are exempt from the infrastructure-only I/O rule per
+    `tests/architecture_check.py`).
+    """
+    load_dotenv(find_dotenv(usecwd=True), override=False)
+
+
 def main() -> int:
     """Run the ingestion CLI."""
+    load_environment()
     parser = argparse.ArgumentParser(description="Legal Ontology RAG Ingestion CLI")
     subparsers = parser.add_subparsers(dest="command", help="Command to run")
 
