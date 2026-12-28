@@ -145,3 +145,21 @@ def test_validate_invalid_rdf(tmp_path: Path) -> None:
 
     with pytest.raises(ValueError, match="Failed to parse ontology"):
         validate_ontology(invalid)
+
+
+def test_reasoner_failure_marks_consistency_unverified(
+    consistent_ontology: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """A crashed reasoner must not report the ontology as consistent."""
+
+    def boom(*args: object, **kwargs: object) -> None:
+        raise RuntimeError("simulated reasoner crash")
+
+    monkeypatch.setattr("owlready2.sync_reasoner_hermit", boom)
+
+    result = validate_ontology(consistent_ontology)
+
+    assert result.is_consistent is None
+    assert result.error is not None
+    assert "simulated reasoner crash" in result.error
+    assert result.class_count >= 2

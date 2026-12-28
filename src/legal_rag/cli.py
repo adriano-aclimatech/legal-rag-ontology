@@ -83,9 +83,14 @@ def run_ingest(ontology_file: Path, dry_run: bool, force: bool) -> int:
     print("\n[1/5] Validating ontology structure...")
     try:
         validation_result = validate_ontology(ontology_file)
-        if not validation_result.is_consistent:
+        if validation_result.is_consistent is False:
             print(f"ERROR: Ontology is inconsistent: {validation_result.error}")
             return 1
+        if validation_result.is_consistent is None:
+            print(
+                "WARNING: consistency NOT verified — the reasoner could not run: "
+                f"{validation_result.error}"
+            )
         if validation_result.unsatisfiable_classes:
             count = len(validation_result.unsatisfiable_classes)
             print(f"WARNING: {count} unsatisfiable classes found")
@@ -93,7 +98,13 @@ def run_ingest(ontology_file: Path, dry_run: bool, force: bool) -> int:
                 print(f"  - {cls}")
             if len(validation_result.unsatisfiable_classes) > 5:
                 print(f"  ... and {len(validation_result.unsatisfiable_classes) - 5} more")
-        print(f"✓ Ontology validated: {validation_result.class_count} classes")
+        if validation_result.is_consistent is None:
+            print(
+                f"✓ Ontology parsed: {validation_result.class_count} classes "
+                "(consistency NOT verified)"
+            )
+        else:
+            print(f"✓ Ontology validated: {validation_result.class_count} classes")
     except Exception as e:
         print(f"ERROR: Validation failed: {e}")
         return 1
